@@ -1,0 +1,38 @@
+{
+  "n_items": 1600,
+  "errors": {},
+  "warnings": {
+    "SIM-1945-0138": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 5]"
+    ],
+    "SIM-1918-0189": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 5]"
+    ],
+    "SIM-1910-0416": [
+      "lexical overlap cue: correct=8 distractors=[4, 5, 5]"
+    ],
+    "SIM-1932-0558": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 5]"
+    ],
+    "SIM-1907-0689": [
+      "lexical overlap cue: correct=8 distractors=[3, 5, 4]"
+    ],
+    "SIM-1915-0860": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 4]"
+    ],
+    "SIM-1916-0995": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 5]"
+    ],
+    "SIM-1926-1053": [
+      "lexical overlap cue: correct=8 distractors=[5, 5, 5]"
+    ],
+    "SIM-1905-1158": [
+      "lexical overlap cue: correct=7 distractors=[4, 4, 4]"
+    ],
+    "SIM-1943-1248": [
+      "lexical overlap cue: correct=7 distractors=[4, 4, 4]"
+    ]
+  },
+  "duplicates": [],
+  "n_valid": 1600
+}

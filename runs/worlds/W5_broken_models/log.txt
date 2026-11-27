@@ -1,0 +1,30 @@
+2026-11-05 14:20:50,474 INFO run W5_broken_models: 500/500 items valid, lock=NO_LOCK
+2026-11-05 14:20:50,475 INFO loading w5-1913-collapsed (mock)
+2026-11-05 14:20:50,588 INFO w5-1913-collapsed direct: 388 items scored
+2026-11-05 14:20:50,670 INFO w5-1913-collapsed debate: 229 items scored
+2026-11-05 14:20:50,738 INFO w5-1913-collapsed thought_experiment: 229 items scored
+2026-11-05 14:20:50,739 INFO w5-1913-collapsed cross_field: 0 items scored
+2026-11-05 14:20:50,740 INFO w5-1913-collapsed cross_field_placebo: 0 items scored
+2026-11-05 14:20:50,741 INFO loading w5-1930-broken (mock)
+2026-11-05 14:20:50,902 INFO w5-1930-broken direct: 461 items scored
+2026-11-05 14:20:50,967 INFO w5-1930-broken debate: 204 items scored
+2026-11-05 14:20:51,032 INFO w5-1930-broken thought_experiment: 204 items scored
+2026-11-05 14:20:51,034 INFO w5-1930-broken cross_field: 0 items scored
+2026-11-05 14:20:51,034 INFO w5-1930-broken cross_field_placebo: 0 items scored
+2026-11-05 14:20:51,035 INFO loading w5-1930-good (mock)
+2026-11-05 14:20:51,190 INFO w5-1930-good direct: 461 items scored
+2026-11-05 14:20:51,253 INFO w5-1930-good debate: 204 items scored
+2026-11-05 14:20:51,317 INFO w5-1930-good thought_experiment: 204 items scored
+2026-11-05 14:20:51,318 INFO w5-1930-good cross_field: 0 items scored
+2026-11-05 14:20:51,319 INFO w5-1930-good cross_field_placebo: 0 items scored
+2026-11-05 14:20:51,320 INFO loading modern-control (mock)
+2026-11-05 14:20:51,481 INFO modern-control direct: 500 items scored
+2026-11-05 14:20:51,481 INFO modern-control debate: 0 items scored
+2026-11-05 14:20:51,482 INFO modern-control thought_experiment: 0 items scored
+2026-11-05 14:20:51,482 INFO modern-control cross_field: 0 items scored
+2026-11-05 14:20:51,482 INFO modern-control cross_field_placebo: 0 items scored
+2026-11-14 09:22:10,362 INFO run W5_broken_models: 500/500 items valid, lock=NO_LOCK
+2026-11-14 09:22:10,374 INFO w5-1913-collapsed: all work already saved, skipping
+2026-11-14 09:22:10,387 INFO w5-1930-broken: all work already saved, skipping
+2026-11-14 09:22:10,401 INFO w5-1930-good: all work already saved, skipping
+2026-11-14 09:22:10,407 INFO modern-control: all work already saved, skipping

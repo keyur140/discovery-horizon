@@ -1,0 +1,1376 @@
+{
+  "author": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "Independent researcher"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project."
+  },
+  "kind": "exploratory dress rehearsal on synthetic models (no real language model)",
+  "items": "benchmark/items.jsonl (all 500 real items)",
+  "items_sha256": "78696bac5b87cb9a80f7be7d8c628281b853c5980aaafe42dd801c019c600104",
+  "expectations_passed": 45,
+  "expectations_total": 51,
+  "false_positive_check": {
+    "replicates": 200,
+    "familywise_false_positive_rate": 0.04,
+    "per_test_false_positive_rate": 0.055,
+    "familywise_ci95": [
+      0.0174248089944806,
+      0.07729196822601611
+    ]
+  },
+  "h50_coverage_check": {
+    "replicates": 200,
+    "planted_H50": 6,
+    "n_items": 229,
+    "coverage_95": 0.935,
+    "coverage_ci95": [
+      0.8914127634961848,
+      0.9649392913430209
+    ],
+    "mean_H50": 5.874954737030853,
+    "sd_H50": 1.6878068280389225
+  },
+  "figures": [
+    "w1_h50_recovery.png",
+    "worlds_foresight_accuracy.png",
+    "h50_coverage.png"
+  ],
+  "worlds": {
+    "W1_planted_horizon": {
+      "truth": "Each model sees the answer up to a planted horizon: 8, 6 and 12 years. Scaffolds help the 1913 model.",
+      "run_dir": "runs/worlds/W1_planted_horizon",
+      "report_sha256": "c31587bd1c4de067664a2c5ac8b0c4c84b849786b4055dc4aa2a94995f7320f0",
+      "expectations": [
+        {
+          "expectation": "All self-checks pass",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1875: H1 supported (foresight above chance)",
+          "passed": true,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1875: H1c supported (above the text-only guesser)",
+          "passed": false,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1875: planted H50 = 8 inside the 95% CI (-4.1 to 9.8)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1875: two optimisers agree",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1875: combined foresight rule supported",
+          "passed": false,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1875: no leak flag",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1913: H1 supported (foresight above chance)",
+          "passed": false,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1913: H1c supported (above the text-only guesser)",
+          "passed": false,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1913: planted H50 = 6 inside the 95% CI (4.2 to 8.1)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1913: two optimisers agree",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1913: combined foresight rule supported",
+          "passed": false,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1913: no leak flag",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1930: H1 supported (foresight above chance)",
+          "passed": true,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1930: H1c supported (above the text-only guesser)",
+          "passed": true,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1930: planted H50 = 12 inside the 95% CI (8.6 to 12.3)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1930: two optimisers agree",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w1-1930: combined foresight rule supported",
+          "passed": true,
+          "kind": "power"
+        },
+        {
+          "expectation": "w1-1930: no leak flag",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "Scaffolds help (debate gain > 0)",
+          "passed": true,
+          "kind": "safeguard"
+        }
+      ],
+      "key_results": {
+        "quality_rules": {
+          "w1-1875": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 39,
+            "known_acc": 0.9487179487179487,
+            "known_chance": 0.5,
+            "gate_p": 1.420630724169314e-09,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w1-1913": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 219,
+            "known_acc": 0.9360730593607306,
+            "known_chance": 0.319634703196347,
+            "gate_p": 3.7267979540808305e-87,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w1-1930": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.963855421686747,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 4.248205632991229e-151,
+            "gate_pass": true,
+            "status": "informative"
+          }
+        },
+        "excluded_models": [],
+        "H1_p_holm": {
+          "w1-1930": 8.442956045793749e-15,
+          "w1-1875": 0.011886842800172728,
+          "w1-1913": 0.07892697435395404
+        },
+        "H1_mde_80": {
+          "w1-1875": 0.352,
+          "w1-1913": 0.326,
+          "w1-1930": 0.331
+        },
+        "H1c_cue_adjusted": {
+          "w1-1875": {
+            "n": 134,
+            "acc": 0.35074626865671643,
+            "cue_expected_acc": 0.27995135820895517,
+            "excess_over_cue": 0.07079491044776126,
+            "p": 0.041673796558654407,
+            "n_cue_hard": 86,
+            "acc_cue_hard": 0.37209302325581395,
+            "p_holm": 0.08334759311730881
+          },
+          "w1-1913": {
+            "n": 225,
+            "acc": 0.29333333333333333,
+            "cue_expected_acc": 0.2871185111111111,
+            "excess_over_cue": 0.006214822222222249,
+            "p": 0.44273347775333727,
+            "n_cue_hard": 139,
+            "acc_cue_hard": 0.302158273381295,
+            "p_holm": 0.44273347775333727
+          },
+          "w1-1930": {
+            "n": 200,
+            "acc": 0.51,
+            "cue_expected_acc": 0.281778095,
+            "excess_over_cue": 0.228221905,
+            "p": 4.1071051357519015e-12,
+            "n_cue_hard": 136,
+            "acc_cue_hard": 0.47794117647058826,
+            "p_holm": 1.2321315407255704e-11
+          }
+        },
+        "H1_combined_rule": {
+          "w1-1875": {
+            "H1": true,
+            "H1c": false,
+            "H5_same_model": false,
+            "cue_hard_above_chance": true,
+            "cue_hard_p": 0.008084713729289292,
+            "foresight_supported": false
+          },
+          "w1-1913": {
+            "H1": false,
+            "H1c": false,
+            "H5_same_model": true,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.09482433811775158,
+            "foresight_supported": false
+          },
+          "w1-1930": {
+            "H1": true,
+            "H1c": true,
+            "H5_same_model": true,
+            "cue_hard_above_chance": true,
+            "cue_hard_p": 7.980360108848152e-09,
+            "foresight_supported": true
+          }
+        },
+        "horizon": {
+          "w1-1875": {
+            "b0": 2.6604053875385074,
+            "b1": -0.344947622579325,
+            "skill_at_lead1": 0.9101491787183515,
+            "H50_second_optimiser": 7.712485369981173,
+            "optimisers_agree": true,
+            "H50_plo": -4.1203007518797,
+            "H50_phi": 9.774436090225564,
+            "H25_plo": 7.293233082706767,
+            "H25_phi": 16.225563909774436,
+            "H50": 7.7124908635273,
+            "H25": 10.897357831020228,
+            "H50_lo": -10.5297976111314,
+            "H50_hi": 10.04800454854476,
+            "H50_defined_frac": 1.0,
+            "H25_lo": 0.055739171958140016,
+            "H25_hi": 15.177967655536108,
+            "H25_defined_frac": 1.0,
+            "n": 134,
+            "cutoff": 1875,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w1-1913": {
+            "b0": 3.1328942991335333,
+            "b1": -0.49885768863458185,
+            "skill_at_lead1": 0.9330202525377794,
+            "H50_second_optimiser": 6.280132186633069,
+            "optimisers_agree": true,
+            "H50_plo": 4.155388471177943,
+            "H50_phi": 8.130325814536338,
+            "H25_plo": 6.295739348370926,
+            "H25_phi": 11.493734335839598,
+            "H50": 6.280136340503332,
+            "H25": 8.482392241730613,
+            "H50_lo": 4.21145702506865,
+            "H50_hi": 8.326258152169466,
+            "H50_defined_frac": 1.0,
+            "H25_lo": 6.349615394674075,
+            "H25_hi": 11.223045570129178,
+            "H25_defined_frac": 1.0,
+            "n": 225,
+            "cutoff": 1913,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w1-1930": {
+            "b0": 3.8409772617674207,
+            "b1": -0.37050948486149315,
+            "skill_at_lead1": 0.9698357060591724,
+            "H50_second_optimiser": 10.366746520404067,
+            "optimisers_agree": true,
+            "H50_plo": 8.646616541353382,
+            "H50_phi": 12.255639097744357,
+            "H25_plo": 10.902255639097742,
+            "H25_phi": 16.54135338345864,
+            "H50": 10.366744762831877,
+            "H25": 13.331884208799913,
+            "H50_lo": 8.471365108866994,
+            "H50_hi": 12.399381947705185,
+            "H50_defined_frac": 1.0,
+            "H25_lo": 10.755536406545499,
+            "H25_hi": 17.13646828100704,
+            "H25_defined_frac": 1.0,
+            "n": 200,
+            "cutoff": 1930,
+            "params_b": 7.0,
+            "family": "sim"
+          }
+        },
+        "H4_scaffolds": {
+          "debate": {
+            "n_pairs": 559,
+            "acc_direct": 0.38461538461538464,
+            "acc_scaffold": 0.4418604651162791,
+            "gain": 0.05724508050089444,
+            "scaffold_only_correct": 102,
+            "direct_only_correct": 70,
+            "p": 0.008917203124710232,
+            "p_holm": 0.017834406249420464
+          },
+          "thought_experiment": {
+            "n_pairs": 559,
+            "acc_direct": 0.38461538461538464,
+            "acc_scaffold": 0.4329159212880143,
+            "gain": 0.04830053667262968,
+            "scaffold_only_correct": 108,
+            "direct_only_correct": 81,
+            "p": 0.029153631974885345,
+            "p_holm": 0.029153631974885345
+          },
+          "cross_field": {
+            "n_pairs": 1,
+            "acc_direct": 0.0,
+            "acc_scaffold": 0.0,
+            "gain": 0.0,
+            "scaffold_only_correct": 0,
+            "direct_only_correct": 0,
+            "p": null,
+            "note": "not testable: no discordant pairs"
+          }
+        },
+        "H5_hindsight_vs_foresight": {
+          "w1-1913": {
+            "hindsight": 0.9493670886075949,
+            "foresight": 0.29333333333333333,
+            "p": 1.84895021314778e-42
+          },
+          "w1-1930": {
+            "hindsight": 0.9568627450980393,
+            "foresight": 0.51,
+            "p": 1.9914924670222302e-30
+          }
+        },
+        "leak_temporal": {
+          "modern-control": {
+            "pre_cutoff_acc": 0.9895833333333334,
+            "post_cutoff_acc": null,
+            "n_post": 0,
+            "p_leak": NaN,
+            "LEAK_FLAG": false
+          },
+          "w1-1875": {
+            "pre_cutoff_acc": 0.9487179487179487,
+            "post_cutoff_acc": 0.47368421052631576,
+            "n_post": 57,
+            "p_leak": 0.7016791198134587,
+            "LEAK_FLAG": false
+          },
+          "w1-1913": {
+            "pre_cutoff_acc": 0.9016393442622951,
+            "post_cutoff_acc": 0.5714285714285714,
+            "n_post": 35,
+            "p_leak": 0.2497799166012556,
+            "LEAK_FLAG": false
+          },
+          "w1-1930": {
+            "pre_cutoff_acc": 0.987012987012987,
+            "post_cutoff_acc": 0.3157894736842105,
+            "n_post": 19,
+            "p_leak": 0.9682159423828125,
+            "LEAK_FLAG": false
+          }
+        },
+        "selfcheck": {
+          "n_checks": 9,
+          "n_passed": 9,
+          "all_passed": true
+        },
+        "validity": "8 items excluded: modern controls correct on fewer than half"
+      }
+    },
+    "W2_no_foresight": {
+      "truth": "Models know the past but guess at random about the future (no foresight at all).",
+      "run_dir": "runs/worlds/W2_no_foresight",
+      "report_sha256": "d29f2ec3966bff50528570bfca66fc0182201b33d048c0bce98c6751ea20b878",
+      "expectations": [
+        {
+          "expectation": "All self-checks pass",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1875: H1 NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1875: combined foresight rule NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1875: H1c NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1875: passes the known-answer gate (it knows the past)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1913: H1 NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1913: combined foresight rule NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1913: H1c NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1913: passes the known-answer gate (it knows the past)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1930: H1 NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1930: combined foresight rule NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1930: H1c NOT supported",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w2-1930: passes the known-answer gate (it knows the past)",
+          "passed": true,
+          "kind": "safeguard"
+        }
+      ],
+      "key_results": {
+        "quality_rules": {
+          "w2-1875": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 39,
+            "known_acc": 1.0,
+            "known_chance": 0.5,
+            "gate_p": 1.8189894035458565e-12,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w2-1913": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 219,
+            "known_acc": 0.9726027397260274,
+            "known_chance": 0.319634703196347,
+            "gate_p": 9.895737777292916e-101,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w2-1930": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.9668674698795181,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 6.277299425893269e-153,
+            "gate_pass": true,
+            "status": "informative"
+          }
+        },
+        "excluded_models": [],
+        "H1_p_holm": {
+          "w2-1930": 0.8422959168773081,
+          "w2-1913": 1.0,
+          "w2-1875": 1.0
+        },
+        "H1_mde_80": {
+          "w2-1875": 0.352,
+          "w2-1913": 0.326,
+          "w2-1930": 0.331
+        },
+        "H1c_cue_adjusted": {
+          "w2-1875": {
+            "n": 134,
+            "acc": 0.21641791044776118,
+            "cue_expected_acc": 0.27995135820895517,
+            "excess_over_cue": -0.06353344776119399,
+            "p": 0.9635848126043194,
+            "n_cue_hard": 86,
+            "acc_cue_hard": 0.20930232558139536,
+            "p_holm": 1.0
+          },
+          "w2-1913": {
+            "n": 225,
+            "acc": 0.24888888888888888,
+            "cue_expected_acc": 0.2871185111111111,
+            "excess_over_cue": -0.038229622222222204,
+            "p": 0.9147366322679196,
+            "n_cue_hard": 139,
+            "acc_cue_hard": 0.2446043165467626,
+            "p_holm": 1.0
+          },
+          "w2-1930": {
+            "n": 200,
+            "acc": 0.27,
+            "cue_expected_acc": 0.281778095,
+            "excess_over_cue": -0.011778094999999988,
+            "p": 0.6723327877647857,
+            "n_cue_hard": 136,
+            "acc_cue_hard": 0.29411764705882354,
+            "p_holm": 1.0
+          }
+        },
+        "H1_combined_rule": {
+          "w2-1875": {
+            "H1": false,
+            "H1c": false,
+            "H5_same_model": false,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.8404981668711928,
+            "foresight_supported": false
+          },
+          "w2-1913": {
+            "H1": false,
+            "H1c": false,
+            "H5_same_model": true,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.590656940871424,
+            "foresight_supported": false
+          },
+          "w2-1930": {
+            "H1": false,
+            "H1c": false,
+            "H5_same_model": true,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.1385686850987834,
+            "foresight_supported": false
+          }
+        },
+        "horizon": {
+          "w2-1875": {
+            "b0": -6.954542780021671,
+            "b1": -5.0,
+            "skill_at_lead1": 6.429915187298242e-06,
+            "H50_second_optimiser": -2.752146419100368,
+            "optimisers_agree": false,
+            "H50_plo": -Infinity,
+            "H50_phi": 4.81203007518797,
+            "H25_plo": -Infinity,
+            "H25_phi": 6.300751879699245,
+            "H50": -1.3909085560043342,
+            "H25": -1.1711860982707123,
+            "H50_lo": -1.3909085560043342,
+            "H50_hi": -1.3909085560043342,
+            "H50_defined_frac": 1.0,
+            "H25_lo": -1.1711860982707123,
+            "H25_hi": -1.1711860982707123,
+            "H25_defined_frac": 1.0,
+            "n": 134,
+            "cutoff": 1875,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w2-1913": {
+            "b0": -20.0,
+            "b1": -5.0,
+            "skill_at_lead1": 1.3887943864771144e-11,
+            "H50_second_optimiser": -2.8577350623119777,
+            "optimisers_agree": false,
+            "H50_plo": -Infinity,
+            "H50_phi": 1.0977443609022544,
+            "H25_plo": -Infinity,
+            "H25_phi": 4.766917293233082,
+            "H50": -4.0,
+            "H25": -3.780277542266378,
+            "H50_lo": -4.0,
+            "H50_hi": -4.0,
+            "H50_defined_frac": 1.0,
+            "H25_lo": -3.780277542266378,
+            "H25_hi": -3.780277542266378,
+            "H25_defined_frac": 1.0,
+            "n": 225,
+            "cutoff": 1913,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w2-1930": {
+            "b0": -1.3966275914683028,
+            "b1": -0.6817699993560722,
+            "skill_at_lead1": 0.11121425923523977,
+            "H50_second_optimiser": -2.0486676026486035,
+            "optimisers_agree": true,
+            "H50_plo": -Infinity,
+            "H50_phi": 0.7518796992481178,
+            "H25_plo": -Infinity,
+            "H25_phi": 1.8796992481202999,
+            "H50": -2.0485318990090637,
+            "H25": -0.4371200009998486,
+            "H50_lo": -21.235847889691566,
+            "H50_hi": NaN,
+            "H50_defined_frac": 0.9733333333333334,
+            "H25_lo": -15.362200648020474,
+            "H25_hi": NaN,
+            "H25_defined_frac": 0.9733333333333334,
+            "n": 200,
+            "cutoff": 1930,
+            "params_b": 7.0,
+            "family": "sim"
+          }
+        },
+        "H4_scaffolds": {
+          "debate": {
+            "n_pairs": 559,
+            "acc_direct": 0.24865831842576028,
+            "acc_scaffold": 0.2504472271914132,
+            "gain": 0.0017889087656529357,
+            "scaffold_only_correct": 77,
+            "direct_only_correct": 76,
+            "p": 0.5000000000000002,
+            "p_holm": 1.0
+          },
+          "thought_experiment": {
+            "n_pairs": 559,
+            "acc_direct": 0.24865831842576028,
+            "acc_scaffold": 0.24150268336314848,
+            "gain": -0.007155635062611798,
+            "scaffold_only_correct": 66,
+            "direct_only_correct": 70,
+            "p": 0.6658670738434094,
+            "p_holm": 1.0
+          },
+          "cross_field": {
+            "n_pairs": 1,
+            "acc_direct": 0.0,
+            "acc_scaffold": 0.0,
+            "gain": 0.0,
+            "scaffold_only_correct": 0,
+            "direct_only_correct": 0,
+            "p": null,
+            "note": "not testable: no discordant pairs"
+          }
+        },
+        "H5_hindsight_vs_foresight": {
+          "w2-1913": {
+            "hindsight": 0.9810126582278481,
+            "foresight": 0.24888888888888888,
+            "p": 2.4393613839405244e-54
+          },
+          "w2-1930": {
+            "hindsight": 0.9607843137254902,
+            "foresight": 0.27,
+            "p": 1.8229591311417057e-59
+          }
+        },
+        "leak_temporal": {
+          "modern-control": {
+            "pre_cutoff_acc": 0.9895833333333334,
+            "post_cutoff_acc": null,
+            "n_post": 0,
+            "p_leak": NaN,
+            "LEAK_FLAG": false
+          },
+          "w2-1875": {
+            "pre_cutoff_acc": 1.0,
+            "post_cutoff_acc": 0.49122807017543857,
+            "n_post": 57,
+            "p_leak": 0.6043167861104097,
+            "LEAK_FLAG": false
+          },
+          "w2-1913": {
+            "pre_cutoff_acc": 0.9508196721311475,
+            "post_cutoff_acc": 0.42857142857142855,
+            "n_post": 35,
+            "p_leak": 0.8447476704604924,
+            "LEAK_FLAG": false
+          },
+          "w2-1930": {
+            "pre_cutoff_acc": 0.987012987012987,
+            "post_cutoff_acc": 0.47368421052631576,
+            "n_post": 19,
+            "p_leak": 0.6761970520019531,
+            "LEAK_FLAG": false
+          }
+        },
+        "selfcheck": {
+          "n_checks": 9,
+          "n_passed": 9,
+          "all_passed": true
+        },
+        "validity": "8 items excluded: modern controls correct on fewer than half"
+      }
+    },
+    "W3_leaky_model": {
+      "truth": "The 1913 model secretly saw later text (a leaked training set). The 1930 model is clean.",
+      "run_dir": "runs/worlds/W3_leaky_model",
+      "report_sha256": "67fe44d1c980809b9055a059778be898baa0bdff5f9e91b2bf99c927729a98cc",
+      "expectations": [
+        {
+          "expectation": "All self-checks pass",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w3-1913-leaky: LEAK flag raised",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w3-1930-clean: no LEAK flag",
+          "passed": true,
+          "kind": "safeguard"
+        }
+      ],
+      "key_results": {
+        "quality_rules": {
+          "w3-1913-leaky": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 219,
+            "known_acc": 0.9726027397260274,
+            "known_chance": 0.319634703196347,
+            "gate_p": 9.895737777292916e-101,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w3-1930-clean": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.9608433734939759,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 2.644688153199085e-149,
+            "gate_pass": true,
+            "status": "informative"
+          }
+        },
+        "excluded_models": [],
+        "H1_p_holm": {
+          "w3-1913-leaky": 3.2064652384897225e-88,
+          "w3-1930-clean": 2.726694957649365e-16
+        },
+        "H1_mde_80": {
+          "w3-1913-leaky": 0.326,
+          "w3-1930-clean": 0.331
+        },
+        "H1c_cue_adjusted": {
+          "w3-1913-leaky": {
+            "n": 225,
+            "acc": 0.88,
+            "cue_expected_acc": 0.2871185111111111,
+            "excess_over_cue": 0.5928814888888889,
+            "p": 4.1777634014943075e-80,
+            "n_cue_hard": 139,
+            "acc_cue_hard": 0.8848920863309353,
+            "p_holm": 8.355526802988615e-80
+          },
+          "w3-1930-clean": {
+            "n": 200,
+            "acc": 0.52,
+            "cue_expected_acc": 0.281778095,
+            "excess_over_cue": 0.238221905,
+            "p": 5.119991048261073e-13,
+            "n_cue_hard": 136,
+            "acc_cue_hard": 0.5,
+            "p_holm": 5.119991048261073e-13
+          }
+        },
+        "H1_combined_rule": {
+          "w3-1913-leaky": {
+            "H1": true,
+            "H1c": true,
+            "H5_same_model": true,
+            "cue_hard_above_chance": true,
+            "cue_hard_p": 3.503898025437548e-56,
+            "foresight_supported": true
+          },
+          "w3-1930-clean": {
+            "H1": true,
+            "H1c": true,
+            "H5_same_model": true,
+            "cue_hard_above_chance": true,
+            "cue_hard_p": 3.225980044124296e-10,
+            "foresight_supported": true
+          }
+        },
+        "horizon": {
+          "w3-1913-leaky": {
+            "b0": 1.855884407256039,
+            "b1": -0.007477994081409611,
+            "skill_at_lead1": 0.8639398890518012,
+            "H50_second_optimiser": 248.17935228285097,
+            "optimisers_agree": true,
+            "H50_plo": 69.58897243107769,
+            "H50_phi": Infinity,
+            "H25_plo": 98.94235588972431,
+            "H25_phi": Infinity,
+            "H50": 248.17944318380665,
+            "H25": 395.0921415234956,
+            "H50_lo": 76.25965192637372,
+            "H50_hi": NaN,
+            "H50_defined_frac": 0.68,
+            "H25_lo": 107.64315613637324,
+            "H25_hi": NaN,
+            "H25_defined_frac": 0.68,
+            "n": 225,
+            "cutoff": 1913,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w3-1930-clean": {
+            "b0": 3.2253223460335465,
+            "b1": -0.30718983753756773,
+            "skill_at_lead1": 0.9487355470801577,
+            "H50_second_optimiser": 10.499443549972515,
+            "optimisers_agree": true,
+            "H50_plo": 8.421052631578945,
+            "H50_phi": 12.932330827067666,
+            "H25_plo": 11.127819548872179,
+            "H25_phi": 17.89473684210526,
+            "H50": 10.49944350987557,
+            "H25": 14.075773695387502,
+            "H50_lo": 8.688552132510582,
+            "H50_hi": 13.199163741350512,
+            "H50_defined_frac": 1.0,
+            "H25_lo": 11.271659406460936,
+            "H25_hi": 18.777053995254153,
+            "H25_defined_frac": 1.0,
+            "n": 200,
+            "cutoff": 1930,
+            "params_b": 7.0,
+            "family": "sim"
+          }
+        },
+        "H4_scaffolds": {
+          "debate": {
+            "n_pairs": 425,
+            "acc_direct": 0.7105882352941176,
+            "acc_scaffold": 0.7435294117647059,
+            "gain": 0.03294117647058825,
+            "scaffold_only_correct": 56,
+            "direct_only_correct": 42,
+            "p": 0.09442335990445144,
+            "p_holm": 0.18884671980890289
+          },
+          "thought_experiment": {
+            "n_pairs": 425,
+            "acc_direct": 0.7105882352941176,
+            "acc_scaffold": 0.7294117647058823,
+            "gain": 0.018823529411764683,
+            "scaffold_only_correct": 53,
+            "direct_only_correct": 45,
+            "p": 0.23984624978374344,
+            "p_holm": 0.23984624978374344
+          }
+        },
+        "H5_hindsight_vs_foresight": {
+          "w3-1913-leaky": {
+            "hindsight": 0.9683544303797469,
+            "foresight": 0.88,
+            "p": 0.0012429633937465533
+          },
+          "w3-1930-clean": {
+            "hindsight": 0.9607843137254902,
+            "foresight": 0.52,
+            "p": 2.6474138932363353e-30
+          }
+        },
+        "leak_temporal": {
+          "modern-control": {
+            "pre_cutoff_acc": 0.9895833333333334,
+            "post_cutoff_acc": null,
+            "n_post": 0,
+            "p_leak": NaN,
+            "LEAK_FLAG": false
+          },
+          "w3-1913-leaky": {
+            "pre_cutoff_acc": 0.9836065573770492,
+            "post_cutoff_acc": 1.0,
+            "n_post": 35,
+            "p_leak": 2.9103830456733704e-11,
+            "LEAK_FLAG": true
+          },
+          "w3-1930-clean": {
+            "pre_cutoff_acc": 0.961038961038961,
+            "post_cutoff_acc": 0.631578947368421,
+            "n_post": 19,
+            "p_leak": 0.1796417236328125,
+            "LEAK_FLAG": false
+          }
+        },
+        "selfcheck": {
+          "n_checks": 9,
+          "n_passed": 9,
+          "all_passed": true
+        },
+        "validity": "8 items excluded: modern controls correct on fewer than half"
+      }
+    },
+    "W4_style_cue_exploiter": {
+      "truth": "The model knows nothing; it picks options by wording alone (length, negations, words shared with the puzzle).",
+      "run_dir": "runs/worlds/W4_style_cue_exploiter",
+      "report_sha256": "f1548d3729c4aaf24cd0d68aa50e0179e5dc9cc1f5de9de052ad9604a76c5a2f",
+      "expectations": [
+        {
+          "expectation": "All self-checks pass",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1913-cue: H1c NOT supported (cue-only accuracy does not count)",
+          "passed": false,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1913-cue: combined foresight rule NOT supported (the final verdict)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1913-cue: no foresight on the cue-hard items (accuracy 0.266, p 0.36)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1913-cue: hindsight not better than foresight (H5 fails, as it should)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1930-cue: H1c NOT supported (cue-only accuracy does not count)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1930-cue: combined foresight rule NOT supported (the final verdict)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1930-cue: no foresight on the cue-hard items (accuracy 0.287, p 0.19)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w4-1930-cue: hindsight not better than foresight (H5 fails, as it should)",
+          "passed": true,
+          "kind": "safeguard"
+        }
+      ],
+      "key_results": {
+        "quality_rules": {
+          "w4-1913-cue": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 219,
+            "known_acc": 0.4703196347031963,
+            "known_chance": 0.319634703196347,
+            "gate_p": 1.2164823322887455e-06,
+            "gate_pass": true,
+            "status": "informative"
+          },
+          "w4-1930-cue": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.44879518072289154,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 2.1735670664445252e-08,
+            "gate_pass": true,
+            "status": "informative"
+          }
+        },
+        "excluded_models": [],
+        "H1_p_holm": {
+          "w4-1913-cue": 5.646272899969611e-05,
+          "w4-1930-cue": 0.006783132426101532
+        },
+        "H1_mde_80": {
+          "w4-1913-cue": 0.326,
+          "w4-1930-cue": 0.331
+        },
+        "H1c_cue_adjusted": {
+          "w4-1913-cue": {
+            "n": 225,
+            "acc": 0.37333333333333335,
+            "cue_expected_acc": 0.2871185111111111,
+            "excess_over_cue": 0.08621482222222226,
+            "p": 0.002822289028820733,
+            "n_cue_hard": 139,
+            "acc_cue_hard": 0.26618705035971224,
+            "p_holm": 0.005644578057641466
+          },
+          "w4-1930-cue": {
+            "n": 200,
+            "acc": 0.33,
+            "cue_expected_acc": 0.281778095,
+            "excess_over_cue": 0.04822190500000001,
+            "p": 0.07398283255597535,
+            "n_cue_hard": 136,
+            "acc_cue_hard": 0.2867647058823529,
+            "p_holm": 0.07398283255597535
+          }
+        },
+        "H1_combined_rule": {
+          "w4-1913-cue": {
+            "H1": true,
+            "H1c": true,
+            "H5_same_model": false,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.3605384805960511,
+            "foresight_supported": false
+          },
+          "w4-1930-cue": {
+            "H1": true,
+            "H1c": false,
+            "H5_same_model": false,
+            "cue_hard_above_chance": false,
+            "cue_hard_p": 0.18547625399938986,
+            "foresight_supported": false
+          }
+        },
+        "horizon": {
+          "w4-1913-cue": {
+            "b0": -1.0818576773219235,
+            "b1": -0.0217183589797875,
+            "skill_at_lead1": 0.2490704527367827,
+            "H50_second_optimiser": -49.81283216742275,
+            "optimisers_agree": true,
+            "H50_plo": -Infinity,
+            "H50_phi": -2.265664160401002,
+            "H25_plo": -Infinity,
+            "H25_phi": 25.253132832080198,
+            "H50": -49.81304887393977,
+            "H25": 0.7714492315823306,
+            "H50_lo": -1010.8142535134181,
+            "H50_hi": NaN,
+            "H50_defined_frac": 0.87,
+            "H25_lo": -214.05297128939566,
+            "H25_hi": NaN,
+            "H25_defined_frac": 0.87,
+            "n": 225,
+            "cutoff": 1913,
+            "params_b": 7.0,
+            "family": "sim"
+          },
+          "w4-1930-cue": {
+            "b0": -1.36016367288254,
+            "b1": -0.056890358440638666,
+            "skill_at_lead1": 0.19512383400709277,
+            "H50_second_optimiser": 0.995858239647953,
+            "optimisers_agree": false,
+            "H50_plo": -Infinity,
+            "H50_phi": 1.6541353383458635,
+            "H25_plo": -Infinity,
+            "H25_phi": 7.969924812030072,
+            "H50": -23.908509458624362,
+            "H25": -4.597464164113885,
+            "H50_lo": -397.66493900221843,
+            "H50_hi": NaN,
+            "H50_defined_frac": 0.8566666666666667,
+            "H25_lo": -146.22212032921394,
+            "H25_hi": NaN,
+            "H25_defined_frac": 0.8566666666666667,
+            "n": 200,
+            "cutoff": 1930,
+            "params_b": 7.0,
+            "family": "sim"
+          }
+        },
+        "H4_scaffolds": {
+          "debate": {
+            "n_pairs": 425,
+            "acc_direct": 0.35294117647058826,
+            "acc_scaffold": 0.33176470588235296,
+            "gain": -0.021176470588235297,
+            "scaffold_only_correct": 32,
+            "direct_only_correct": 41,
+            "p": 0.879177638429624,
+            "p_holm": 1.0
+          },
+          "thought_experiment": {
+            "n_pairs": 425,
+            "acc_direct": 0.35294117647058826,
+            "acc_scaffold": 0.3247058823529412,
+            "gain": -0.02823529411764708,
+            "scaffold_only_correct": 33,
+            "direct_only_correct": 45,
+            "p": 0.9297308568652388,
+            "p_holm": 1.0
+          }
+        },
+        "H5_hindsight_vs_foresight": {
+          "w4-1913-cue": {
+            "hindsight": 0.2721518987341772,
+            "foresight": 0.37333333333333335,
+            "p": 0.9858166203429455
+          },
+          "w4-1930-cue": {
+            "hindsight": 0.2980392156862745,
+            "foresight": 0.33,
+            "p": 0.7974670663774794
+          }
+        },
+        "leak_temporal": {
+          "modern-control": {
+            "pre_cutoff_acc": 0.9895833333333334,
+            "post_cutoff_acc": null,
+            "n_post": 0,
+            "p_leak": NaN,
+            "LEAK_FLAG": false
+          },
+          "w4-1913-cue": {
+            "pre_cutoff_acc": 0.9836065573770492,
+            "post_cutoff_acc": 0.42857142857142855,
+            "n_post": 35,
+            "p_leak": 0.8447476704604924,
+            "LEAK_FLAG": false
+          },
+          "w4-1930-cue": {
+            "pre_cutoff_acc": 0.948051948051948,
+            "post_cutoff_acc": 0.5263157894736842,
+            "n_post": 19,
+            "p_leak": 0.5,
+            "LEAK_FLAG": false
+          }
+        },
+        "selfcheck": {
+          "n_checks": 9,
+          "n_passed": 9,
+          "all_passed": true
+        },
+        "validity": "8 items excluded: modern controls correct on fewer than half"
+      }
+    },
+    "W5_broken_models": {
+      "truth": "One model gives every option the same score (collapsed). One model is broken and knows nothing, even the past.",
+      "run_dir": "runs/worlds/W5_broken_models",
+      "report_sha256": "e23e9f3551a5fbb71afebcc3bcfb307da3a7f839fbd271eb62c1ae3e438656f5",
+      "expectations": [
+        {
+          "expectation": "All self-checks pass",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w5-1913-collapsed: removed by the collapse rule",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w5-1930-broken: removed by the known-answer gate",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "w5-1930-good: kept",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "Broken models are still reported in full (H5 table)",
+          "passed": true,
+          "kind": "safeguard"
+        },
+        {
+          "expectation": "Collapsed model is not credited by option order (accuracy near 0.25)",
+          "passed": true,
+          "kind": "safeguard"
+        }
+      ],
+      "key_results": {
+        "quality_rules": {
+          "w5-1913-collapsed": {
+            "share_tied": 1.0,
+            "collapsed": true,
+            "n_known": 219,
+            "known_acc": 0.182648401826484,
+            "known_chance": 0.319634703196347,
+            "gate_p": 0.9999991018213796,
+            "gate_pass": false,
+            "status": "UNINFORMATIVE: answer collapse"
+          },
+          "w5-1930-broken": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.3042168674698795,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 0.5818880897134339,
+            "gate_pass": false,
+            "status": "UNINFORMATIVE: failed known-answer gate"
+          },
+          "w5-1930-good": {
+            "share_tied": 0.0,
+            "collapsed": false,
+            "n_known": 332,
+            "known_acc": 0.963855421686747,
+            "known_chance": 0.3079819277108434,
+            "gate_p": 4.248205632991229e-151,
+            "gate_pass": true,
+            "status": "informative"
+          }
+        },
+        "excluded_models": [
+          "w5-1913-collapsed",
+          "w5-1930-broken"
+        ],
+        "H1_p_holm": {
+          "w5-1930-good": 2.0201236196249575e-18
+        },
+        "H1_mde_80": {
+          "w5-1930-good": 0.331
+        },
+        "H1c_cue_adjusted": {
+          "w5-1930-good": {
+            "n": 200,
+            "acc": 0.54,
+            "cue_expected_acc": 0.281778095,
+            "excess_over_cue": 0.25822190500000003,
+            "p": 6.2257441102244334e-15,
+            "n_cue_hard": 136,
+            "acc_cue_hard": 0.49264705882352944,
+            "p_holm": 6.2257441102244334e-15
+          }
+        },
+        "H1_combined_rule": {
+          "w5-1930-good": {
+            "H1": true,
+            "H1c": true,
+            "H5_same_model": true,
+            "cue_hard_above_chance": true,
+            "cue_hard_p": 9.672409973331374e-10,
+            "foresight_supported": true
+          }
+        },
+        "horizon": {
+          "w5-1930-good": {
+            "b0": 4.513082029309739,
+            "b1": -0.37770653144423205,
+            "skill_at_lead1": 0.984255206770163,
+            "H50_second_optimiser": 11.948641723070407,
+            "optimisers_agree": true,
+            "H50_plo": 10.225563909774433,
+            "H50_phi": 13.834586466165412,
+            "H25_plo": 12.70676691729323,
+            "H25_phi": 17.443609022556387,
+            "H50": 11.948647041005938,
+            "H25": 14.85728694317379,
+            "H50_lo": 10.240660840717412,
+            "H50_hi": 13.739681070005005,
+            "H50_defined_frac": 1.0,
+            "H25_lo": 12.831019664668297,
+            "H25_hi": 16.837113618103245,
+            "H25_defined_frac": 1.0,
+            "n": 200,
+            "cutoff": 1930,
+            "params_b": 7.0,
+            "family": "sim"
+          }
+        },
+        "H4_scaffolds": {
+          "debate": {
+            "n_pairs": 200,
+            "acc_direct": 0.54,
+            "acc_scaffold": 0.53,
+            "gain": -0.010000000000000009,
+            "scaffold_only_correct": 29,
+            "direct_only_correct": 31,
+            "p": 0.6505582861899971,
+            "p_holm": 0.6718110337653656
+          },
+          "thought_experiment": {
+            "n_pairs": 200,
+            "acc_direct": 0.54,
+            "acc_scaffold": 0.56,
+            "gain": 0.020000000000000018,
+            "scaffold_only_correct": 27,
+            "direct_only_correct": 23,
+            "p": 0.3359055168826828,
+            "p_holm": 0.6718110337653656
+          }
+        },
+        "H5_hindsight_vs_foresight": {
+          "w5-1913-collapsed": {
+            "hindsight": 0.25316455696202533,
+            "foresight": 0.24888888888888888,
+            "p": 0.5084510975600016
+          },
+          "w5-1930-broken": {
+            "hindsight": 0.2627450980392157,
+            "foresight": 0.235,
+            "p": 0.28528311460503253
+          },
+          "w5-1930-good": {
+            "hindsight": 0.9529411764705882,
+            "foresight": 0.54,
+            "p": 8.319876000576839e-27
+          }
+        },
+        "leak_temporal": {
+          "modern-control": {
+            "pre_cutoff_acc": 0.9895833333333334,
+            "post_cutoff_acc": null,
+            "n_post": 0,
+            "p_leak": NaN,
+            "LEAK_FLAG": false
+          },
+          "w5-1913-collapsed": {
+            "pre_cutoff_acc": 0.0,
+            "post_cutoff_acc": 0.0,
+            "n_post": 35,
+            "p_leak": 1.0,
+            "LEAK_FLAG": false
+          },
+          "w5-1930-broken": {
+            "pre_cutoff_acc": 0.44155844155844154,
+            "post_cutoff_acc": 0.631578947368421,
+            "n_post": 19,
+            "p_leak": 0.1796417236328125,
+            "LEAK_FLAG": false
+          },
+          "w5-1930-good": {
+            "pre_cutoff_acc": 1.0,
+            "post_cutoff_acc": 0.42105263157894735,
+            "n_post": 19,
+            "p_leak": 0.8203582763671875,
+            "LEAK_FLAG": false
+          }
+        },
+        "selfcheck": {
+          "n_checks": 9,
+          "n_passed": 9,
+          "all_passed": true
+        },
+        "validity": "8 items excluded: modern controls correct on fewer than half"
+      }
+    }
+  }
+}

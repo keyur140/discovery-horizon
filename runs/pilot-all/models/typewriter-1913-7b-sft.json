@@ -1,0 +1,28 @@
+{
+  "id": "typewriter-1913-7b-sft",
+  "backend": "hf_causal",
+  "hf_repo": "typewriter-ai/typewriter-1913-7B-sft-v2",
+  "requested_revision": "3fd609e0213722d3d05ee4192bae47992ab96f85",
+  "resolved_revision": "3fd609e0213722d3d05ee4192bae47992ab96f85",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 7241732096,
+  "spec": {
+    "id": "typewriter-1913-7b-sft",
+    "backend": "hf_causal",
+    "cutoff_year": 1913,
+    "params_b": 7.24,
+    "hf_repo": "typewriter-ai/typewriter-1913-7B-sft-v2",
+    "revision": "3fd609e0213722d3d05ee4192bae47992ab96f85",
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "ladder",
+    "family": "typewriter",
+    "chat": true,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

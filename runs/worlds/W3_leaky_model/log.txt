@@ -1,0 +1,23 @@
+2026-11-05 14:20:33,024 INFO run W3_leaky_model: 500/500 items valid, lock=NO_LOCK
+2026-11-05 14:20:33,025 INFO loading w3-1913-leaky (mock)
+2026-11-05 14:20:33,150 INFO w3-1913-leaky direct: 388 items scored
+2026-11-05 14:20:33,242 INFO w3-1913-leaky debate: 229 items scored
+2026-11-05 14:20:33,312 INFO w3-1913-leaky thought_experiment: 229 items scored
+2026-11-05 14:20:33,313 INFO w3-1913-leaky cross_field: 0 items scored
+2026-11-05 14:20:33,314 INFO w3-1913-leaky cross_field_placebo: 0 items scored
+2026-11-05 14:20:33,315 INFO loading w3-1930-clean (mock)
+2026-11-05 14:20:33,454 INFO w3-1930-clean direct: 461 items scored
+2026-11-05 14:20:33,519 INFO w3-1930-clean debate: 204 items scored
+2026-11-05 14:20:33,600 INFO w3-1930-clean thought_experiment: 204 items scored
+2026-11-05 14:20:33,601 INFO w3-1930-clean cross_field: 0 items scored
+2026-11-05 14:20:33,602 INFO w3-1930-clean cross_field_placebo: 0 items scored
+2026-11-05 14:20:33,603 INFO loading modern-control (mock)
+2026-11-05 14:20:33,744 INFO modern-control direct: 500 items scored
+2026-11-05 14:20:33,744 INFO modern-control debate: 0 items scored
+2026-11-05 14:20:33,744 INFO modern-control thought_experiment: 0 items scored
+2026-11-05 14:20:33,745 INFO modern-control cross_field: 0 items scored
+2026-11-05 14:20:33,745 INFO modern-control cross_field_placebo: 0 items scored
+2026-11-14 09:21:55,660 INFO run W3_leaky_model: 500/500 items valid, lock=NO_LOCK
+2026-11-14 09:21:55,671 INFO w3-1913-leaky: all work already saved, skipping
+2026-11-14 09:21:55,682 INFO w3-1930-clean: all work already saved, skipping
+2026-11-14 09:21:55,688 INFO modern-control: all work already saved, skipping

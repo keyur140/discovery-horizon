@@ -1,0 +1,28 @@
+{
+  "id": "timecapsule-1875-1.2b",
+  "backend": "hf_causal",
+  "hf_repo": "haykgrigorian/TimeCapsuleLLM-London-1800-1875-v2-1.2B",
+  "requested_revision": "main",
+  "resolved_revision": "04c6e27a412f01c12f981b14125760f06f57511b",
+  "dtype": "float32",
+  "quantization": null,
+  "n_parameters": 1151952896,
+  "spec": {
+    "id": "timecapsule-1875-1.2b",
+    "backend": "hf_causal",
+    "cutoff_year": 1875,
+    "params_b": 1.2,
+    "hf_repo": "haykgrigorian/TimeCapsuleLLM-London-1800-1875-v2-1.2B",
+    "revision": "main",
+    "trust_remote_code": false,
+    "dtype": "float32",
+    "quantization": null,
+    "max_context": 1024,
+    "role": "ladder",
+    "family": "timecapsule",
+    "chat": false,
+    "enabled": true,
+    "notes": "London texts 1800-1875. Small and narrow; expected near chance.",
+    "mock": {}
+  }
+}

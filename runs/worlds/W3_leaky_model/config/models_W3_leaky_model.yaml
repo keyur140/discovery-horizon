@@ -1,0 +1,25 @@
+models:
+- id: w3-1913-leaky
+  backend: mock
+  cutoff_year: 1913
+  params_b: 7.0
+  family: sim
+  role: ladder
+  mock:
+    mode: leaky
+- id: w3-1930-clean
+  backend: mock
+  cutoff_year: 1930
+  params_b: 7.0
+  family: sim
+  role: ladder
+  mock:
+    horizon_years: 12
+- id: modern-control
+  backend: mock
+  cutoff_year: 2024
+  params_b: 7.0
+  family: sim
+  role: control_modern
+  mock:
+    hindsight_skill: 0.97

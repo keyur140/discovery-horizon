@@ -1,0 +1,30 @@
+{
+  "items": {
+    "/kaggle/working/discovery-horizon/benchmark/items.jsonl": "78696bac5b87cb9a80f7be7d8c628281b853c5980aaafe42dd801c019c600104"
+  },
+  "configs": {
+    "/kaggle/working/discovery-horizon/config/study_pilot_cpu2.yaml": "dc9a82cea175c59863006e92ef981c84c3055c7dcf3bcbbcd397ac6c787ee5e8",
+    "/kaggle/working/discovery-horizon/config/models_pilot_cpu2.yaml": "4d8d215462b44746e4988f714c1add829e9915034b9988391079c8aed987a27d"
+  },
+  "code_tree_sha256": "1aefcd5d0c02ccd9aaa726b4a6404ba21ac0efee10576140313bf86b421794eb",
+  "code_files": {
+    "dh/__init__.py": "245cd031dce0be834258fdf62ce145ce327ba429ab28719423ad1882e4556487",
+    "dh/__main__.py": "97c74a1866104b26738c2b1322a51448bef144c5e03fe019cca002ec9458e72a",
+    "dh/analysis.py": "2872a06de1b9438a1d9a00b06067d1531731e3a8a7f2a3d800976dfaed930b7c",
+    "dh/authorship.py": "08f550b1db4895b557f4f718fa6b1b9af79b57d8c52c5444efd3fe1aead1e22e",
+    "dh/benchmark.py": "11f182ca565fbb9d500424e8b88c6113040d93e2318b35a66537de5353a262b3",
+    "dh/cli.py": "1c98be29d166f203f69a1c32d43156fe5a343965eb0628ca901528128dd7f1e4",
+    "dh/cues.py": "aa1ab3c9b331c9e42ed383fcb78365a68799b3da46f3ab997e84f766844f5a50",
+    "dh/hashing.py": "c9d96af477aa0fecef4dc03d570c9d5c0d3f2562dd4e71bd035ef33080afa9a0",
+    "dh/judge.py": "29f32f6ebe55331e3228332e8402122d4ed3751c188588d0c33fe0cf99b30307",
+    "dh/models.py": "9f9fe71f0ff2f636e166d23263816dff34eb1bf695ad5ad778a5b26353071903",
+    "dh/power.py": "3777926431e43625a6b33abd2ccc5fd1e53fc6569c7148cb444e87d3335b4697",
+    "dh/probes.py": "11492408add6e4aac20dc4f1858ef0e0a4a555d132673b5ee0f90ead6282dc18",
+    "dh/prompts.py": "3a3d222ca2b1237de105b566091625cfcbe54f1a2b5194bedd0161264fba9fd6",
+    "dh/provenance.py": "ad9771bce97023da59556bd29b8018874e6813f872f919d5bb18c49962a01ca0",
+    "dh/report.py": "3f81e8f0d534450b20593016cd943abf9ef481f5eccc44379d81918209aa05c3",
+    "dh/runner.py": "d6b9d8143c4d0f40931c2c7d0a71960a781533251e8171dd6efc74641b0af6c4",
+    "dh/selfcheck.py": "fb29d46799eb9ca0e29c8e7a3915d4587166a2fafcd603dc81eaf46a92116a74",
+    "dh/split.py": "2b378496e9b969cfa0f0b390ac5a6d19950948739ea7644aa117037f02e0e4c8"
+  }
+}

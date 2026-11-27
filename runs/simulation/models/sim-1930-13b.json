@@ -1,0 +1,28 @@
+{
+  "id": "sim-1930-13b",
+  "backend": "mock",
+  "hf_repo": null,
+  "requested_revision": null,
+  "spec": {
+    "id": "sim-1930-13b",
+    "backend": "mock",
+    "cutoff_year": 1930,
+    "params_b": 13.0,
+    "hf_repo": null,
+    "revision": null,
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "ladder",
+    "family": "sim",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {
+      "horizon_years": 12,
+      "skill": 1.0,
+      "scaffold_bonus": 0.15
+    }
+  }
+}

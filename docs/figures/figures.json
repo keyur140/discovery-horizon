@@ -1,0 +1,277 @@
+{
+ "benchmark_by_decade": {
+  "1880s": {
+   "physics": 25,
+   "chemistry": 23,
+   "medicine_biology": 29,
+   "invention_engineering": 25
+  },
+  "1890s": {
+   "physics": 23,
+   "chemistry": 27,
+   "medicine_biology": 26,
+   "invention_engineering": 26
+  },
+  "1900s": {
+   "physics": 30,
+   "chemistry": 22,
+   "medicine_biology": 30,
+   "invention_engineering": 25
+  },
+  "1910s": {
+   "physics": 35,
+   "chemistry": 26,
+   "medicine_biology": 25,
+   "invention_engineering": 26
+  },
+  "1920s": {
+   "physics": 31,
+   "chemistry": 27,
+   "medicine_biology": 31,
+   "invention_engineering": 27
+  },
+  "1930s": {
+   "physics": 38,
+   "chemistry": 33,
+   "medicine_biology": 26,
+   "invention_engineering": 24
+  },
+  "1940s": {
+   "physics": 28,
+   "chemistry": 25,
+   "medicine_biology": 31,
+   "invention_engineering": 26
+  },
+  "1950s": {
+   "physics": 25,
+   "chemistry": 31,
+   "medicine_biology": 48,
+   "invention_engineering": 32
+  },
+  "1960s": {
+   "physics": 27,
+   "chemistry": 27,
+   "medicine_biology": 27,
+   "invention_engineering": 25
+  }
+ },
+ "screening_rounds": [
+  {
+   "round": 1,
+   "screened": 500,
+   "both_wrong": 21
+  },
+  {
+   "round": 2,
+   "screened": 214,
+   "both_wrong": 15
+  },
+  {
+   "round": 3,
+   "screened": 164,
+   "both_wrong": 16
+  },
+  {
+   "round": 4,
+   "screened": 127,
+   "both_wrong": 13
+  },
+  {
+   "round": 5,
+   "screened": 219,
+   "both_wrong": 4
+  },
+  {
+   "round": 6,
+   "screened": 218,
+   "both_wrong": 3
+  },
+  {
+   "round": 7,
+   "screened": 49,
+   "both_wrong": 20
+  },
+  {
+   "round": 8,
+   "screened": 28,
+   "both_wrong": 5
+  },
+  {
+   "round": 9,
+   "screened": 6,
+   "both_wrong": 2
+  }
+ ],
+ "cue_baselines": {
+  "longest_option": {
+   "accuracy": 0.2609,
+   "ci95": [
+    0.234,
+    0.2891
+   ],
+   "p_above_chance_one_sided": 0.2222
+  },
+  "shortest_option": {
+   "accuracy": 0.2538,
+   "ci95": [
+    0.2274,
+    0.282
+   ],
+   "p_above_chance_one_sided": 0.3975
+  },
+  "longest_words": {
+   "accuracy": 0.254,
+   "ci95": [
+    0.2274,
+    0.282
+   ],
+   "p_above_chance_one_sided": 0.3975
+  },
+  "most_puzzle_words": {
+   "accuracy": 0.2395,
+   "ci95": [
+    0.2131,
+    0.2666
+   ],
+   "p_above_chance_one_sided": 0.7976
+  },
+  "fewest_puzzle_words": {
+   "accuracy": 0.1984,
+   "ci95": [
+    0.1744,
+    0.2246
+   ],
+   "p_above_chance_one_sided": 1.0
+  },
+  "surface_classifier_cv": {
+   "accuracy": 0.2955,
+   "ci95": [
+    0.2675,
+    0.3246
+   ],
+   "p_above_chance_one_sided": 0.0006
+  }
+ },
+ "pilot_foresight": [
+  {
+   "model": "talkie-1930-13b-base",
+   "role": "foresight",
+   "n": 22,
+   "acc": 0.5454545454545454,
+   "lo": 0.34659473289041554,
+   "hi": 0.7307998556799515
+  },
+  {
+   "model": "talkie-1930-13b-base",
+   "role": "hindsight",
+   "n": 25,
+   "acc": 0.56,
+   "lo": 0.37067017019564436,
+   "hi": 0.7333462505299744
+  },
+  {
+   "model": "typewriter-1913-7b-sft",
+   "role": "foresight",
+   "n": 25,
+   "acc": 0.48,
+   "lo": 0.30031003928960015,
+   "hi": 0.6650178204685269
+  },
+  {
+   "model": "typewriter-1913-7b-sft",
+   "role": "hindsight",
+   "n": 14,
+   "acc": 0.6428571428571429,
+   "lo": 0.3876400468214042,
+   "hi": 0.8365550926279727
+  },
+  {
+   "model": "typewriter-1913-7b-base",
+   "role": "foresight",
+   "n": 25,
+   "acc": 0.52,
+   "lo": 0.334982179531473,
+   "hi": 0.6996899607103998
+  },
+  {
+   "model": "typewriter-1913-7b-base",
+   "role": "hindsight",
+   "n": 14,
+   "acc": 0.5,
+   "lo": 0.2679886791947528,
+   "hi": 0.7320113208052472
+  },
+  {
+   "model": "chatterbox-1899-2.7b",
+   "role": "foresight",
+   "n": 14,
+   "acc": 0.5,
+   "lo": 0.2679886791947528,
+   "hi": 0.7320113208052472
+  },
+  {
+   "model": "chatterbox-1899-2.7b",
+   "role": "hindsight",
+   "n": 9,
+   "acc": 0.7777777777777778,
+   "lo": 0.4525833436728054,
+   "hi": 0.9367762376877727
+  },
+  {
+   "model": "chatterbox-1899-1.2b",
+   "role": "foresight",
+   "n": 14,
+   "acc": 0.5,
+   "lo": 0.2679886791947528,
+   "hi": 0.7320113208052472
+  },
+  {
+   "model": "chatterbox-1899-1.2b",
+   "role": "hindsight",
+   "n": 9,
+   "acc": 0.3333333333333333,
+   "lo": 0.12058159868274293,
+   "hi": 0.6458026525009102
+  },
+  {
+   "model": "chatterbox-1899-500m",
+   "role": "foresight",
+   "n": 14,
+   "acc": 0.35714285714285715,
+   "lo": 0.16344490737202735,
+   "hi": 0.6123599531785959
+  },
+  {
+   "model": "chatterbox-1899-500m",
+   "role": "hindsight",
+   "n": 9,
+   "acc": 0.3333333333333333,
+   "lo": 0.12058159868274293,
+   "hi": 0.6458026525009102
+  },
+  {
+   "model": "chatterbox-1899-345m",
+   "role": "foresight",
+   "n": 14,
+   "acc": 0.5,
+   "lo": 0.2679886791947528,
+   "hi": 0.7320113208052472
+  },
+  {
+   "model": "chatterbox-1899-345m",
+   "role": "hindsight",
+   "n": 9,
+   "acc": 0.4444444444444444,
+   "lo": 0.188775429471914,
+   "hi": 0.7333526542559703
+  },
+  {
+   "model": "timecapsule-1875-1.2b",
+   "role": "foresight",
+   "n": 20,
+   "acc": 0.45,
+   "lo": 0.25819502085709295,
+   "hi": 0.6579179916924003
+  }
+ ]
+}

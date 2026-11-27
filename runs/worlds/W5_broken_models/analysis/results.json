@@ -1,0 +1,391 @@
+{
+  "author": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "Independent researcher"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project."
+  },
+  "run_id": "W5_broken_models",
+  "primary_score": "pmi",
+  "validity": "8 items excluded: modern controls correct on fewer than half",
+  "excluded_items": [
+    "CHE-1902-PEPTIDE-LINK",
+    "CHE-1923-ION-CLOUD",
+    "CHE-1946-CARBON-CLOCK",
+    "CHE-1952-CARRIED-BY-GAS-COLUMN",
+    "INV-1955-ATOM-TIMED-CLOCK",
+    "MED-1950-CIGARETTE-LUNG",
+    "MED-1954-SLIDING-THREADS",
+    "MED-1955-DUMMY-PILL-THIRD-IMPROVE"
+  ],
+  "lock": {
+    "status": "NO_LOCK",
+    "note": "No preregistration lock found. Run `dh freeze` first."
+  },
+  "deviations": [
+    "NO_LOCK"
+  ],
+  "descriptives": [
+    {
+      "model": "w5-1913-collapsed",
+      "item_role": "foresight",
+      "n": 225,
+      "acc": 0.24888888888888888,
+      "acc_lo": 0.1969259089147316,
+      "acc_hi": 0.3092827524475381,
+      "skill": -0.001481481481481491,
+      "cutoff": 1913,
+      "params_b": 7.0,
+      "family": "sim"
+    },
+    {
+      "model": "w5-1913-collapsed",
+      "item_role": "hindsight",
+      "n": 158,
+      "acc": 0.25316455696202533,
+      "acc_lo": 0.19177560916879438,
+      "acc_hi": 0.3262716666861157,
+      "skill": 0.004219409282700444,
+      "cutoff": 1913,
+      "params_b": 7.0,
+      "family": "sim"
+    },
+    {
+      "model": "w5-1930-broken",
+      "item_role": "foresight",
+      "n": 200,
+      "acc": 0.235,
+      "acc_lo": 0.18157345326946356,
+      "acc_hi": 0.29841492986724655,
+      "skill": -0.020000000000000018,
+      "cutoff": 1930,
+      "params_b": 7.0,
+      "family": "sim"
+    },
+    {
+      "model": "w5-1930-broken",
+      "item_role": "hindsight",
+      "n": 255,
+      "acc": 0.2627450980392157,
+      "acc_lo": 0.21253225697118083,
+      "acc_hi": 0.3200003807501127,
+      "skill": 0.016993464052287594,
+      "cutoff": 1930,
+      "params_b": 7.0,
+      "family": "sim"
+    },
+    {
+      "model": "w5-1930-good",
+      "item_role": "foresight",
+      "n": 200,
+      "acc": 0.54,
+      "acc_lo": 0.4708216309361468,
+      "acc_hi": 0.6076706885903875,
+      "skill": 0.3866666666666667,
+      "cutoff": 1930,
+      "params_b": 7.0,
+      "family": "sim"
+    },
+    {
+      "model": "w5-1930-good",
+      "item_role": "hindsight",
+      "n": 255,
+      "acc": 0.9529411764705882,
+      "acc_lo": 0.9195590130293151,
+      "acc_hi": 0.9728786785936697,
+      "skill": 0.9372549019607842,
+      "cutoff": 1930,
+      "params_b": 7.0,
+      "family": "sim"
+    }
+  ],
+  "quality_rules": {
+    "w5-1913-collapsed": {
+      "share_tied": 1.0,
+      "collapsed": true,
+      "n_known": 219,
+      "known_acc": 0.182648401826484,
+      "known_chance": 0.319634703196347,
+      "gate_p": 0.9999991018213796,
+      "gate_pass": false,
+      "status": "UNINFORMATIVE: answer collapse"
+    },
+    "w5-1930-broken": {
+      "share_tied": 0.0,
+      "collapsed": false,
+      "n_known": 332,
+      "known_acc": 0.3042168674698795,
+      "known_chance": 0.3079819277108434,
+      "gate_p": 0.5818880897134339,
+      "gate_pass": false,
+      "status": "UNINFORMATIVE: failed known-answer gate"
+    },
+    "w5-1930-good": {
+      "share_tied": 0.0,
+      "collapsed": false,
+      "n_known": 332,
+      "known_acc": 0.963855421686747,
+      "known_chance": 0.3079819277108434,
+      "gate_p": 4.248205632991229e-151,
+      "gate_pass": true,
+      "status": "informative"
+    }
+  },
+  "excluded_models": [
+    "w5-1913-collapsed",
+    "w5-1930-broken"
+  ],
+  "H1_p": {
+    "w5-1930-good": 2.0201236196249575e-18
+  },
+  "H1_p_holm": {
+    "w5-1930-good": 2.0201236196249575e-18
+  },
+  "H1_mde_80": {
+    "w5-1930-good": 0.331
+  },
+  "cue_baselines": {
+    "longest_option": {
+      "accuracy": 0.25,
+      "ci95": [
+        0.2126,
+        0.2904
+      ],
+      "p_above_chance_one_sided": 0.5172
+    },
+    "shortest_option": {
+      "accuracy": 0.2343,
+      "ci95": [
+        0.1976,
+        0.2736
+      ],
+      "p_above_chance_one_sided": 0.8095
+    },
+    "most_puzzle_words": {
+      "accuracy": 0.3197,
+      "ci95": [
+        0.2793,
+        0.3629
+      ],
+      "p_above_chance_one_sided": 0.0003
+    },
+    "fewest_puzzle_words": {
+      "accuracy": 0.1793,
+      "ci95": [
+        0.1473,
+        0.2165
+      ],
+      "p_above_chance_one_sided": 0.9999
+    },
+    "surface_classifier_cv": {
+      "accuracy": 0.343,
+      "ci95": [
+        0.3024,
+        0.3875
+      ],
+      "p_above_chance_one_sided": 0.0
+    }
+  },
+  "H1c_cue_adjusted": {
+    "w5-1930-good": {
+      "n": 200,
+      "acc": 0.54,
+      "cue_expected_acc": 0.281778095,
+      "excess_over_cue": 0.25822190500000003,
+      "p": 6.2257441102244334e-15,
+      "n_cue_hard": 136,
+      "acc_cue_hard": 0.49264705882352944,
+      "p_holm": 6.2257441102244334e-15
+    }
+  },
+  "horizon": {
+    "w5-1930-good": {
+      "b0": 4.513082029309739,
+      "b1": -0.37770653144423205,
+      "skill_at_lead1": 0.984255206770163,
+      "H50_second_optimiser": 11.948641723070407,
+      "optimisers_agree": true,
+      "H50_plo": 10.225563909774433,
+      "H50_phi": 13.834586466165412,
+      "H25_plo": 12.70676691729323,
+      "H25_phi": 17.443609022556387,
+      "H50": 11.948647041005938,
+      "H25": 14.85728694317379,
+      "H50_lo": 10.240660840717412,
+      "H50_hi": 13.739681070005005,
+      "H50_defined_frac": 1.0,
+      "H25_lo": 12.831019664668297,
+      "H25_hi": 16.837113618103245,
+      "H25_defined_frac": 1.0,
+      "n": 200,
+      "cutoff": 1930,
+      "params_b": 7.0,
+      "family": "sim"
+    }
+  },
+  "horizon_given_context_secondary": {},
+  "H2_pooled_gee": {
+    "params": {
+      "Intercept": 2.5643701995522847,
+      "lead": -0.14815425786959743
+    },
+    "pvalues": {
+      "Intercept": 5.987523487705868e-13,
+      "lead": 3.60930244562897e-11
+    },
+    "ci_lo": {
+      "Intercept": 1.8663787293139351,
+      "lead": -0.19202256500945467
+    },
+    "ci_hi": {
+      "Intercept": 3.2623616697906344,
+      "lead": -0.1042859507297402
+    },
+    "n": 200
+  },
+  "H4_scaffolds": {
+    "debate": {
+      "n_pairs": 200,
+      "acc_direct": 0.54,
+      "acc_scaffold": 0.53,
+      "gain": -0.010000000000000009,
+      "scaffold_only_correct": 29,
+      "direct_only_correct": 31,
+      "p": 0.6505582861899971,
+      "p_holm": 0.6718110337653656
+    },
+    "thought_experiment": {
+      "n_pairs": 200,
+      "acc_direct": 0.54,
+      "acc_scaffold": 0.56,
+      "gain": 0.020000000000000018,
+      "scaffold_only_correct": 27,
+      "direct_only_correct": 23,
+      "p": 0.3359055168826828,
+      "p_holm": 0.6718110337653656
+    }
+  },
+  "H5_hindsight_vs_foresight": {
+    "w5-1913-collapsed": {
+      "hindsight": 0.25316455696202533,
+      "foresight": 0.24888888888888888,
+      "p": 0.5084510975600016
+    },
+    "w5-1930-broken": {
+      "hindsight": 0.2627450980392157,
+      "foresight": 0.235,
+      "p": 0.28528311460503253
+    },
+    "w5-1930-good": {
+      "hindsight": 0.9529411764705882,
+      "foresight": 0.54,
+      "p": 8.319876000576839e-27
+    }
+  },
+  "H1_combined_rule": {
+    "w5-1930-good": {
+      "H1": true,
+      "H1c": true,
+      "H5_same_model": true,
+      "cue_hard_above_chance": true,
+      "cue_hard_p": 9.672409973331374e-10,
+      "foresight_supported": true
+    }
+  },
+  "equivalence_tost": {
+    "w5-1930-good": {
+      "n": 200,
+      "acc": 0.54,
+      "bounds": [
+        0.15,
+        0.35
+      ],
+      "ci90": [
+        0.47937773105146464,
+        0.5997265453653678
+      ],
+      "p_tost": 0.9999999863293595,
+      "p_tost_holm": 0.9999999863293595,
+      "equivalent_to_chance": false
+    }
+  },
+  "H3c_chatterbox_models": [],
+  "leak_temporal": {
+    "modern-control": {
+      "pre_cutoff_acc": 0.9895833333333334,
+      "post_cutoff_acc": null,
+      "n_post": 0,
+      "p_leak": NaN,
+      "LEAK_FLAG": false
+    },
+    "w5-1913-collapsed": {
+      "pre_cutoff_acc": 0.0,
+      "post_cutoff_acc": 0.0,
+      "n_post": 35,
+      "p_leak": 1.0,
+      "LEAK_FLAG": false
+    },
+    "w5-1930-broken": {
+      "pre_cutoff_acc": 0.44155844155844154,
+      "post_cutoff_acc": 0.631578947368421,
+      "n_post": 19,
+      "p_leak": 0.1796417236328125,
+      "LEAK_FLAG": false
+    },
+    "w5-1930-good": {
+      "pre_cutoff_acc": 1.0,
+      "post_cutoff_acc": 0.42105263157894735,
+      "n_post": 19,
+      "p_leak": 0.8203582763671875,
+      "LEAK_FLAG": false
+    }
+  },
+  "leak_mink_sensitivity": {
+    "w5-1930-good": {
+      "acc_all": 0.54,
+      "acc_without_top10pct_familiar": 0.5568181818181818,
+      "n_kept": 176,
+      "spearman_mink_vs_correct": -0.04187716829100451
+    }
+  },
+  "robustness_scorers": {
+    "pmi": {
+      "w5-1913-collapsed": 0.24888888888888888,
+      "w5-1930-broken": 0.235,
+      "w5-1930-good": 0.54
+    },
+    "norm_token": {
+      "w5-1913-collapsed": 0.24888888888888888,
+      "w5-1930-broken": 0.25,
+      "w5-1930-good": 0.515
+    },
+    "norm_char": {
+      "w5-1913-collapsed": 0.23555555555555555,
+      "w5-1930-broken": 0.25,
+      "w5-1930-good": 0.52
+    },
+    "raw": {
+      "w5-1913-collapsed": 0.19555555555555557,
+      "w5-1930-broken": 0.255,
+      "w5-1930-good": 0.525
+    }
+  },
+  "robustness_wording": {},
+  "precision_fp32_check": {},
+  "precision_margin": {
+    "w5-1930-good": {
+      "n": 204,
+      "share_close_calls": 0.0,
+      "acc_without_close_calls": 0.5392156862745098,
+      "H1_p_without_close_calls": 1.1407844663139632e-18
+    }
+  },
+  "selfcheck": {
+    "n_checks": 9,
+    "n_passed": 9,
+    "all_passed": true
+  }
+}

@@ -1,0 +1,25 @@
+2026-11-21 15:21:04,319 INFO run simulation: 1600/1600 items valid, lock=NO_LOCK
+2026-11-21 15:21:04,672 INFO loading sim-1875-1b (mock)
+2026-11-21 15:21:04,722 INFO sim-1875-1b direct: 20 items scored
+2026-11-21 15:21:04,742 INFO sim-1875-1b debate: 20 items scored
+2026-11-21 15:21:04,761 INFO sim-1875-1b thought_experiment: 20 items scored
+2026-11-21 15:21:04,780 INFO sim-1875-1b cross_field: 20 items scored
+2026-11-21 15:21:04,800 INFO sim-1875-1b cross_field_placebo: 20 items scored
+2026-11-21 15:21:04,800 INFO loading sim-1913-7b (mock)
+2026-11-21 15:21:05,408 INFO sim-1913-7b direct: 668 items scored
+2026-11-21 15:21:05,683 INFO sim-1913-7b debate: 295 items scored
+2026-11-21 15:21:05,966 INFO sim-1913-7b thought_experiment: 295 items scored
+2026-11-21 15:21:06,266 INFO sim-1913-7b cross_field: 295 items scored
+2026-11-21 15:21:06,561 INFO sim-1913-7b cross_field_placebo: 295 items scored
+2026-11-21 15:21:06,562 INFO loading sim-1930-13b (mock)
+2026-11-21 15:21:07,518 INFO sim-1930-13b direct: 1078 items scored
+2026-11-21 15:21:07,769 INFO sim-1930-13b debate: 269 items scored
+2026-11-21 15:21:08,028 INFO sim-1930-13b thought_experiment: 269 items scored
+2026-11-21 15:21:08,265 INFO sim-1930-13b cross_field: 269 items scored
+2026-11-21 15:21:08,501 INFO sim-1930-13b cross_field_placebo: 269 items scored
+2026-11-21 15:21:08,502 INFO loading sim-modern (mock)
+2026-11-21 15:21:09,887 INFO sim-modern direct: 1600 items scored
+2026-11-21 15:21:09,889 INFO sim-modern debate: 0 items scored
+2026-11-21 15:21:09,890 INFO sim-modern thought_experiment: 0 items scored
+2026-11-21 15:21:09,890 INFO sim-modern cross_field: 0 items scored
+2026-11-21 15:21:09,890 INFO sim-modern cross_field_placebo: 0 items scored

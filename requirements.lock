@@ -1,0 +1,18 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+# Exact versions the analysis, simulation and tests were verified with (Python 3.13).
+# Install with:  pip install -r requirements.lock
+# The GPU stack (torch, transformers, ...) cannot be tested here; every real run
+# records its exact versions in runs/<id>/environment.json, which is hashed.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+statsmodels==0.15.0
+pyyaml==6.0.3
+matplotlib==3.11.2
+pytest==9.1.1
+jsonschema==4.26.0

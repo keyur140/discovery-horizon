@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries"
+type: software
+version: "0.6.0"
+date-released: "2026-11-27"
+license: MIT
+authors:
+  - given-names: "KEYUR SHAILESHKUMAR"
+    family-names: "PATEL"
+    orcid: "https://orcid.org/0009-0008-5261-043X"
+    affiliation: "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; Independent researcher"
+notes: "Conducted independently; not an official Brunel University London project. Built with help from Claude (Anthropic), an AI assistant; the author made every research decision and takes full responsibility."

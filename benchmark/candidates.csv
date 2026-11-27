@@ -1,0 +1,122 @@
+discovery_year,field,discovery,status
+1900,physics,Planck energy quanta,seeded
+1900,medicine_biology,Mosquito carries yellow fever,seeded
+1900,medicine_biology,Rediscovery of Mendel's laws of heredity,candidate
+1901,medicine_biology,ABO blood groups,seeded
+1901,invention_engineering,Transatlantic wireless telegraphy,candidate
+1902,medicine_biology,Secretin: chemical messengers in blood,seeded
+1902,physics,Radioactive decay as transmutation of elements (Rutherford-Soddy),candidate
+1902,medicine_biology,Chromosome theory of heredity (Sutton-Boveri),candidate
+1902,physics,Ionosphere layer reflecting wireless waves (Kennelly-Heaviside),candidate
+1903,invention_engineering,Powered controlled flight,seeded
+1903,medicine_biology,Electrocardiograph (Einthoven),candidate
+1904,invention_engineering,Thermionic valve rectifier (Fleming),candidate
+1905,physics,Light quanta and photoelectric effect,seeded
+1905,physics,Special relativity,seeded
+1905,physics,Brownian motion explained by molecular collisions,candidate
+1905,physics,Mass-energy equivalence,candidate
+1906,invention_engineering,Triode amplifier,seeded
+1906,chemistry,Chromatography (Tswett),candidate
+1906,medicine_biology,Neuron doctrine accepted; synaptic integration (Sherrington),candidate
+1907,chemistry,Bakelite thermosetting plastic,seeded
+1908,physics,Liquefaction of helium,candidate
+1909,chemistry,Ammonia synthesis from nitrogen and hydrogen,seeded
+1909,medicine_biology,Salvarsan chemotherapy,seeded
+1909,physics,Oil-drop measurement of the electron charge,candidate
+1910,medicine_biology,Sex-linked inheritance in fruit flies (Morgan),candidate
+1911,physics,Atomic nucleus,seeded
+1911,physics,Superconductivity,candidate
+1911,physics,Cosmic radiation from above (Hess),candidate
+1912,medicine_biology,Vitamins / deficiency diseases,seeded
+1912,physics,X-ray diffraction by crystals (Laue),candidate
+1912,physics,Continental drift (Wegener),candidate
+1913,physics,Quantized atomic orbits (Bohr),seeded
+1913,chemistry,Isotopes,seeded
+1913,physics,Atomic number from X-ray spectra (Moseley),candidate
+1913,invention_engineering,Moving assembly line,candidate
+1915,physics,General relativity,seeded
+1916,chemistry,Shared electron-pair bond,seeded
+1917,medicine_biology,Bacteriophage (d'Herelle),candidate
+1918,physics,Noether's theorem symmetries and conservation,candidate
+1919,physics,Artificial transmutation of nitrogen,candidate
+1920,chemistry,Macromolecules,seeded
+1921,medicine_biology,Insulin,seeded
+1921,medicine_biology,Chemical transmission of nerve impulses (Loewi),candidate
+1922,physics,Stern-Gerlach space quantization,candidate
+1923,physics,Compton scattering,seeded
+1924,physics,Matter waves,seeded
+1924,physics,Bose statistics,candidate
+1925,physics,Electron spin,seeded
+1925,physics,Exclusion principle (Pauli),candidate
+1925,physics,Matrix / wave mechanics,candidate
+1926,invention_engineering,Television by scanning,seeded
+1926,invention_engineering,Liquid-fuel rocket (Goddard),candidate
+1927,physics,Electron diffraction (Davisson-Germer),candidate
+1927,physics,Uncertainty principle,candidate
+1927,medicine_biology,X-rays induce mutations,seeded
+1927,invention_engineering,Negative feedback amplifier (Black),candidate
+1928,medicine_biology,Penicillin,seeded
+1928,physics,Dirac equation,candidate
+1928,physics,Raman scattering,candidate
+1928,medicine_biology,Bacterial transformation (Griffith),candidate
+1929,physics,Receding nebulae (Hubble's law),seeded
+1929,physics,Cyclotron principle,candidate
+1930,invention_engineering,Jet propulsion by gas turbine,seeded
+1930,physics,Neutrino hypothesis (Pauli),candidate
+1931,physics,Anti-electron prediction,seeded
+1931,chemistry,Heavy hydrogen,seeded
+1931,invention_engineering,Electron microscope,candidate
+1931,physics,Incompleteness theorems (Godel),candidate
+1932,physics,Neutron,seeded
+1932,physics,Splitting the atom with accelerated protons (Cockcroft-Walton),candidate
+1932,medicine_biology,Sulfonamide antibacterials (Prontosil),candidate
+1933,physics,Meissner effect,candidate
+1933,physics,Dark matter in galaxy clusters (Zwicky),candidate
+1933,invention_engineering,Wideband FM radio,candidate
+1934,chemistry,Artificial radioactivity,seeded
+1934,physics,Cherenkov radiation,candidate
+1935,invention_engineering,Radar echo detection,seeded
+1935,chemistry,Nylon,seeded
+1935,physics,Meson theory of nuclear force (Yukawa),candidate
+1935,medicine_biology,Tobacco mosaic virus crystallized (Stanley),candidate
+1936,invention_engineering,Universal computing machine (Turing),seeded
+1937,medicine_biology,Citric acid cycle (Krebs),candidate
+1937,invention_engineering,Xerography,candidate
+1938,physics,Nuclear fission,seeded
+1938,physics,Superfluidity of helium,candidate
+1938,chemistry,Teflon (accidental),candidate
+1939,physics,Stellar energy by hydrogen fusion (Bethe),candidate
+1939,chemistry,Nature of the chemical bond / resonance (Pauling),candidate
+1940,invention_engineering,Cavity magnetron,candidate
+1941,medicine_biology,One gene one enzyme (Beadle-Tatum),candidate
+1942,physics,Controlled nuclear chain reaction,candidate
+1943,medicine_biology,Streptomycin,candidate
+1944,medicine_biology,DNA is the hereditary substance,seeded
+1945,invention_engineering,Stored-program computer design,candidate
+1946,physics,Nuclear magnetic resonance,candidate
+1946,chemistry,Radiocarbon dating,candidate
+1947,invention_engineering,Transistor,seeded
+1947,physics,Lamb shift,candidate
+1948,physics,Big Bang nucleosynthesis / cosmic background predicted,candidate
+1948,invention_engineering,Information theory (Shannon),candidate
+1948,invention_engineering,Holography principle,candidate
+1949,medicine_biology,Sickle-cell anemia as molecular disease,candidate
+1950,medicine_biology,Chargaff's base-pairing ratios,candidate
+1951,medicine_biology,Alpha helix of proteins,candidate
+1953,chemistry,Ziegler-Natta catalysis,candidate
+1952,medicine_biology,Hodgkin-Huxley model of nerve impulse,candidate
+1952,medicine_biology,Hershey-Chase phage experiment,candidate
+1953,medicine_biology,DNA double helix,seeded
+1953,chemistry,Amino acids from spark discharge,seeded
+1953,medicine_biology,Polio vaccine (killed virus),seeded
+1954,invention_engineering,Maser,seeded
+1954,invention_engineering,Silicon solar cell,candidate
+1956,physics,Parity violation,seeded
+1956,physics,Neutrino detection,candidate
+1957,physics,BCS superconductivity,seeded
+1957,medicine_biology,Central dogma / adaptor hypothesis,candidate
+1958,medicine_biology,Semi-conservative DNA replication (Meselson-Stahl),candidate
+1958,invention_engineering,Integrated circuit,candidate
+1959,physics,Aharonov-Bohm effect,candidate
+1960,invention_engineering,Laser,candidate
+1960,physics,Mossbauer effect / gravitational redshift test,candidate

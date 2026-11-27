@@ -1,0 +1,52 @@
+{
+  "n_checks": 9,
+  "n_passed": 9,
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "Raw files match the run manifest",
+      "passed": true,
+      "detail": "all files verified"
+    },
+    {
+      "check": "scores.csv has one row per raw score",
+      "passed": true,
+      "detail": "raw 2622, scores.csv 2622"
+    },
+    {
+      "check": "Primary score (PMI) recomputed from raw log-probabilities",
+      "passed": true,
+      "detail": "2622 untied rows recomputed, 0 disagree"
+    },
+    {
+      "check": "Tied rows score at chance (no option-order bias)",
+      "passed": true,
+      "detail": "no tied rows"
+    },
+    {
+      "check": "Lead time equals discovery year minus cutoff",
+      "passed": true,
+      "detail": "0 rows wrong"
+    },
+    {
+      "check": "Split declared",
+      "passed": true,
+      "detail": "split = all (simulation)"
+    },
+    {
+      "check": "Every real model has an exact revision",
+      "passed": true,
+      "detail": "all pinned (or mock)"
+    },
+    {
+      "check": "H1 p-values recomputed independently",
+      "passed": true,
+      "detail": "largest difference 0.00e+00"
+    },
+    {
+      "check": "Preregistration lock matches (needed for confirmatory runs)",
+      "passed": true,
+      "detail": "lock NO_LOCK; run kind: simulation"
+    }
+  ]
+}

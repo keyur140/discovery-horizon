@@ -1,0 +1,152 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+# Models. Run `python scripts/pin_revisions.py` before `dh freeze` to replace
+# every `revision: main` with the exact Hugging Face commit sha.
+# role: ladder (frozen models under test) | control_modern (knows the answers:
+# used to reject bad items) | control_web | judge (scores open-ended answers)
+
+models:
+  # ---- Frozen generative models (the "big rungs") ---------------------------
+  - id: timecapsule-1875-1.2b
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: haykgrigorian/TimeCapsuleLLM-London-1800-1875-v2-1.2B
+    revision: 04c6e27a412f01c12f981b14125760f06f57511b
+    cutoff_year: 1875
+    params_b: 1.2
+    family: timecapsule
+    role: ladder
+    max_context: 1024
+    notes: "London texts 1800-1875. Small and narrow; expected near chance."
+
+  - id: typewriter-1913-7b-base
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: typewriter-ai/typewriter-1913-7B-base-v2
+    revision: 5a5ec1c056cb14802da0fcc78bad5abb338cd3ae
+    cutoff_year: 1913
+    params_b: 7.24
+    family: typewriter
+    role: ladder
+    max_context: 2048
+    notes: "Authors report a residual leak (serial metadata). Our leak probes test it."
+
+  - id: typewriter-1913-7b-sft
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: typewriter-ai/typewriter-1913-7B-sft-v2
+    revision: 3fd609e0213722d3d05ee4192bae47992ab96f85
+    cutoff_year: 1913
+    params_b: 7.24
+    family: typewriter
+    role: ladder
+    chat: true
+    max_context: 2048
+
+  - id: talkie-1930-13b-base
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: xlr8harder/talkie-1930-13b-base-tf   # Transformers conversion of talkie-lm/talkie-1930-13b-base (Apache-2.0); same converter as talkie-web (D22)
+    revision: 7cf020702ef7fd68ac16c85aaea389206ded519e
+    trust_remote_code: true
+    cutoff_year: 1930
+    params_b: 13.0
+    family: talkie
+    role: ladder
+    max_context: 4096
+    notes: "Third-party conversion (D22). scripts/check_talkie_repack.py compares it to the official package."
+
+  # Same architecture and compute as talkie-1930, trained on 260B tokens of modern
+  # web text (FineWeb). Matched control (author's decision D22, 14 Nov 2026).
+  - id: talkie-web-13b-base
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: xlr8harder/talkie-web-13b-base-tf   # Transformers conversion of talkie-lm/talkie-web-13b-base (Apache-2.0)
+    revision: 963f2bba0c3fceacb69f57f671015ca3eb162808
+    trust_remote_code: true
+    cutoff_year: 2024
+    params_b: 13.0
+    family: talkie
+    role: control_web
+    max_context: 4096
+    notes: "Same converter as talkie-1930 (D22); checked by scripts/check_talkie_repack.py web."
+
+  # ---- Size at a fixed date: Mr. Chatterbox base models (author's decision D22) ----
+  # Trained from scratch on British text published 1800-1899; same corpus, four sizes.
+  # Licence CC BY-NC-SA 4.0 (non-commercial research use). Tested as H3c in its own
+  # Holm family, so the preregistered H1 family is unchanged.
+  - {id: chatterbox-1899-345m, backend: hf_causal, dtype: bfloat16, hf_repo: tventurella/Mr.Chatterbox-345M, revision: 269c2bf94cbf29303f77e9bdea16ec1cf2292ad0, cutoff_year: 1899, params_b: 0.345, family: chatterbox, role: ladder, max_context: 2048}
+  - {id: chatterbox-1899-500m, backend: hf_causal, dtype: bfloat16, hf_repo: tventurella/Mr.Chatterbox-500M, revision: cc3e7ac43a874743d33a11a9f3e091a497b72b47, cutoff_year: 1899, params_b: 0.5, family: chatterbox, role: ladder, max_context: 2048}
+  - {id: chatterbox-1899-1.2b, backend: hf_causal, dtype: bfloat16, hf_repo: tventurella/Mr.Chatterbox-1.2B, revision: e28ac4b3e4a6f70ea97b66f707d76a86d99f4f9f, cutoff_year: 1899, params_b: 1.2, family: chatterbox, role: ladder, max_context: 2048}
+  - {id: chatterbox-1899-2.7b, backend: hf_causal, dtype: bfloat16, hf_repo: tventurella/Mr.Chatterbox-2.7B, revision: 29361a3b96a91f98198cf68d8b313da37ec86db1, cutoff_year: 1899, params_b: 2.7, family: chatterbox, role: ladder, max_context: 2048}
+
+  # Ranke-4B (History-LLMs): same size at 1913/1929/1933/1939/1946. Weights not
+  # public as of Oct 2026. Fill in hf_repo and set enabled: true when released.
+  - {id: ranke-1913-4b, backend: hf_causal, dtype: bfloat16, hf_repo: null, cutoff_year: 1913, params_b: 4.0, family: ranke, role: ladder, enabled: false}
+  - {id: ranke-1929-4b, backend: hf_causal, dtype: bfloat16, hf_repo: null, cutoff_year: 1929, params_b: 4.0, family: ranke, role: ladder, enabled: false}
+  - {id: ranke-1933-4b, backend: hf_causal, dtype: bfloat16, hf_repo: null, cutoff_year: 1933, params_b: 4.0, family: ranke, role: ladder, enabled: false}
+  - {id: ranke-1939-4b, backend: hf_causal, dtype: bfloat16, hf_repo: null, cutoff_year: 1939, params_b: 4.0, family: ranke, role: ladder, enabled: false}
+  - {id: ranke-1946-4b, backend: hf_causal, dtype: bfloat16, hf_repo: null, cutoff_year: 1946, params_b: 4.0, family: ranke, role: ladder, enabled: false}
+
+  # ---- Modern controls (they know every answer) ------------------------------
+  # Used only to reject broken items (preregistered rule) and as an upper bound.
+  - id: olmo2-7b-modern
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: allenai/OLMo-2-1124-7B        # fully open training data
+    revision: 7df9a82518afdecae4e8c026b27adccc8c1f0032
+    cutoff_year: 2024
+    params_b: 7.3
+    family: olmo
+    role: control_modern
+  - id: qwen2.5-7b-modern
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: Qwen/Qwen2.5-7B
+    revision: d149729398750b98c0af14eb82c78cfe92750796
+    cutoff_year: 2024
+    params_b: 7.6
+    family: qwen
+    role: control_modern
+
+  # ---- Judges for open-ended answers (two, blind) ----------------------------
+  - id: judge-qwen2.5-7b-instruct
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    cutoff_year: 2024
+    params_b: 7.6
+    role: judge
+    chat: true
+  - id: judge-olmo2-7b-instruct
+    backend: hf_causal
+    dtype: bfloat16         # D28: T4 runs bf16 by emulation; float16 overflowed (NaN) for talkie in the pilot
+    hf_repo: allenai/OLMo-2-1124-7B-Instruct
+    revision: 470b1fba1ae01581f270116362ee4aa1b97f4c84
+    cutoff_year: 2024
+    params_b: 7.3
+    role: judge
+    chat: true
+
+# ---- Fixed-size yearly ladder: StoriesLM-v2 (0.1B, encoder-only) -----------
+# Same size at every year, so the date effect is separated from the size effect.
+ladders:
+  - id_pattern: "storieslm-{year}"
+    repo_pattern: "suproteem/StoriesLM-v2-{year}"
+    backend: hf_masked
+    revision: main
+    params_b: 0.1
+    family: storieslm
+    role: ladder
+    max_context: 512
+    enabled: true
+    # Every year 1900-1958 (author's decision D25, 14 Nov 2026; was every second year).
+    years: [1900, 1901, 1902, 1903, 1904, 1905, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914,
+            1915, 1916, 1917, 1918, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1928, 1929,
+            1930, 1931, 1932, 1933, 1934, 1935, 1936, 1937, 1938, 1939, 1940, 1941, 1942, 1943, 1944,
+            1945, 1946, 1947, 1948, 1949, 1950, 1951, 1952, 1953, 1954, 1955, 1956, 1957, 1958]

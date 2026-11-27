@@ -1,0 +1,28 @@
+{
+  "id": "qwen2.5-7b-modern",
+  "backend": "hf_causal",
+  "hf_repo": "Qwen/Qwen2.5-7B",
+  "requested_revision": "d149729398750b98c0af14eb82c78cfe92750796",
+  "resolved_revision": "d149729398750b98c0af14eb82c78cfe92750796",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 7615616512,
+  "spec": {
+    "id": "qwen2.5-7b-modern",
+    "backend": "hf_causal",
+    "cutoff_year": 2024,
+    "params_b": 7.6,
+    "hf_repo": "Qwen/Qwen2.5-7B",
+    "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "control_modern",
+    "family": "qwen",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "w1-1875",
+  "backend": "mock",
+  "hf_repo": null,
+  "requested_revision": null,
+  "spec": {
+    "id": "w1-1875",
+    "backend": "mock",
+    "cutoff_year": 1875,
+    "params_b": 7.0,
+    "hf_repo": null,
+    "revision": null,
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "ladder",
+    "family": "sim",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {
+      "horizon_years": 8
+    }
+  }
+}

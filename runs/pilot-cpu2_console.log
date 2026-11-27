@@ -1,0 +1,34 @@
+2026-11-20T11:11:20Z  scoring chatterbox-1899-345m on the practice items ...
+   -> ok in 6.4 min
+2026-11-20T11:17:45Z  scoring chatterbox-1899-500m on the practice items ...
+   -> ok in 6.0 min
+2026-11-20T11:23:44Z  scoring chatterbox-1899-1.2b on the practice items ...
+OKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/200 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/200 [00:00<00:45,  4.35it/s]
+Loading weights:  50%|████▉     | 99/200 [00:00<00:00, 377.98it/s]
+Loading weights:  88%|████████▊ | 176/200 [00:00<00:00, 505.43it/s]
+Loading weights: 100%|██████████| 200/200 [00:00<00:00, 437.58it/s]
+chatterbox-1899-345m direct: 100 items scored
+chatterbox-1899-345m direct_wording_b: 23 items scored
+chatterbox-1899-345m direct_wording_c: 23 items scored
+done: /home/user/dh/discovery-horizon/runs/pilot-cpu2
+run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+loading chatterbox-1899-500m (tventurella/Mr.Chatterbox-500M)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/191 [00:00<?, ?it/s]
+Loading weights:  30%|██▉       | 57/191 [00:00<00:00, 540.42it/s]
+Loading weights:  59%|█████▊    | 112/191 [00:00<00:00, 538.10it/s]
+Loading weights:  87%|████████▋ | 166/191 [00:00<00:00, 501.47it/s]
+Loading weights: 100%|██████████| 191/191 [00:00<00:00, 525.47it/s]
+chatterbox-1899-500m direct: 100 items scored
+chatterbox-1899-500m direct_wording_b: 23 items scored
+chatterbox-1899-500m direct_wording_c: 23 items scored
+done: /home/user/dh/discovery-horizon/runs/pilot-cpu2
+skip chatterbox-1899-345m (already done)
+skip chatterbox-1899-500m (already done)
+2026-11-20T11:27:50Z  scoring chatterbox-1899-1.2b on the practice items ...

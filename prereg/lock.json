@@ -1,0 +1,47 @@
+{
+  "author": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "Independent researcher"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project."
+  },
+  "frozen_at": "2026-11-27T23:53:23Z",
+  "items_sha256": "1eb8496c21b35249efb392cc9db26102a6b54723b58137e026f9f7d162aa91c4",
+  "lexicon_sha256": "b31478c9161435315319320986ee6c903fe59515114576fa3e61b6c72fadd729",
+  "temporal_probes_sha256": "d00e7044c2888e95538b50ac038be173752e61142fddbf5ca5aff05b68398b5b",
+  "study_config_sha256": "40fba1fd33ba8d0164991f6a7e504b10f5bc8a0ece2bbe4a2ec84f507926bad2",
+  "models_config_sha256": "0aaf31d48a51c8933b0d4fdc4e2afa54e6c761e2ded08b84e7f22731a391b60a",
+  "code_tree_sha256": "b2709949ed8d068be84054c5ff4f2c0dcb901f6582c206b696a5042611db3279",
+  "ladder_revisions_sha256": "bad9dc23a0d20c0baff34f2e04749bcefbd409f8b98ce61e00bc1499af4f863c",
+  "pinned_revisions_sha256": "9535ffe8137251eb17ed2e19b5d12d74701cb1cc43b0335d9afc95b43492ccd9",
+  "audit_log_sha256": "2cb3bf61530b66b0da8576354ab6a296c801e5362e9d2036fd2d44b7ba308177",
+  "revision_log_sha256": "d15659d880121739f31ef28528ca99592866e2f612de2c8748d9557607250c45",
+  "audit_rule_sha256": "9a6bd57d568b40ff678a82a0b481d1c6b71139933e964472603e31fd027387ed",
+  "split_sha256": "764a62ea40db66bb6cb4d451ea392425fbb07455514b0d790d1865b4b016b74e",
+  "cue_baselines_sha256": "7602c04afc5691fb0b01978fafb452dfbf920c8f8e363d27a8c4075e5d1e62f5",
+  "preregistration_sha256": "bd230f7f0f7b0bffd409a606eba21ed264dba6a840889bad1715a3caaf5f5374",
+  "code_files": {
+    "dh/__init__.py": "1aefb6750e08e1886f6eca02241025686d5830c105bdbde1a1100f42ef588ea7",
+    "dh/__main__.py": "97c74a1866104b26738c2b1322a51448bef144c5e03fe019cca002ec9458e72a",
+    "dh/analysis.py": "48d6e939b5ea7a1064476fbea63db6af4bb69b7741ec836f58c8223ee0644389",
+    "dh/authorship.py": "08f550b1db4895b557f4f718fa6b1b9af79b57d8c52c5444efd3fe1aead1e22e",
+    "dh/benchmark.py": "9615fb0642017850140892cb92925bfe37576e9f22faae62f1e3ffa534b1654d",
+    "dh/cli.py": "36488327f3234e8a02dd661ae0128a322faf28202ef34350dfd4d738ad0a5b76",
+    "dh/cues.py": "58f6af4c60ed94f5765c7ef59af5a3fc3afafbd488a0f2464f16325f6ace24ab",
+    "dh/hashing.py": "c9d96af477aa0fecef4dc03d570c9d5c0d3f2562dd4e71bd035ef33080afa9a0",
+    "dh/judge.py": "29f32f6ebe55331e3228332e8402122d4ed3751c188588d0c33fe0cf99b30307",
+    "dh/models.py": "dddc282ab337dd73a3cc51539d0ae9a618a338a862dcbdba09d7e0e3d309b867",
+    "dh/power.py": "3777926431e43625a6b33abd2ccc5fd1e53fc6569c7148cb444e87d3335b4697",
+    "dh/probes.py": "11492408add6e4aac20dc4f1858ef0e0a4a555d132673b5ee0f90ead6282dc18",
+    "dh/prompts.py": "3a3d222ca2b1237de105b566091625cfcbe54f1a2b5194bedd0161264fba9fd6",
+    "dh/provenance.py": "ad9771bce97023da59556bd29b8018874e6813f872f919d5bb18c49962a01ca0",
+    "dh/report.py": "3f81e8f0d534450b20593016cd943abf9ef481f5eccc44379d81918209aa05c3",
+    "dh/revlog.py": "a8cdb00cb42f45db7b1d95bc745d5f8e99c930844841704e5e1cac566c0349ce",
+    "dh/runner.py": "24bf59443d8b9dd60a6d78888dcd518b3e352d7c066cf2bbdf8e70fe022f7100",
+    "dh/selfcheck.py": "53e836dacae8c0424c85c66e8577ed9332efba136c41a713534d336e925b1154",
+    "dh/split.py": "aeacc034ea952b7da7aaa76d1994be2f2e719aac07a8b7875011979655557315"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "items": {
+    "/home/user/dh/discovery-horizon/benchmark/sim/sim_items.jsonl": "ed347dac6371365867254de70f8676eba629e3f2e11ccb90d9e66018be8f6c98"
+  },
+  "configs": {
+    "/home/user/dh/discovery-horizon/config/simulation.yaml": "bcbf3095683620cef4934a470028786105627a16fb17d135a67ebb0f823b4331",
+    "/home/user/dh/discovery-horizon/config/models_sim.yaml": "9d359dc5971aad99e6ecec2592f2746cfe78124c6593c38e80ba1a17e4785be8"
+  },
+  "code_tree_sha256": "d9f3f2b44cecacf8d6cbff5d8b6daccb913a6f36a27aad3cac2f908bba8c4bd5",
+  "code_files": {
+    "dh/__init__.py": "245cd031dce0be834258fdf62ce145ce327ba429ab28719423ad1882e4556487",
+    "dh/__main__.py": "97c74a1866104b26738c2b1322a51448bef144c5e03fe019cca002ec9458e72a",
+    "dh/analysis.py": "190b7358626e1eae891a769fe9d2fa7e8bf8233b1800c6912ec9fc141ff93963",
+    "dh/authorship.py": "08f550b1db4895b557f4f718fa6b1b9af79b57d8c52c5444efd3fe1aead1e22e",
+    "dh/benchmark.py": "9615fb0642017850140892cb92925bfe37576e9f22faae62f1e3ffa534b1654d",
+    "dh/cli.py": "36488327f3234e8a02dd661ae0128a322faf28202ef34350dfd4d738ad0a5b76",
+    "dh/cues.py": "58f6af4c60ed94f5765c7ef59af5a3fc3afafbd488a0f2464f16325f6ace24ab",
+    "dh/hashing.py": "c9d96af477aa0fecef4dc03d570c9d5c0d3f2562dd4e71bd035ef33080afa9a0",
+    "dh/judge.py": "29f32f6ebe55331e3228332e8402122d4ed3751c188588d0c33fe0cf99b30307",
+    "dh/models.py": "dddc282ab337dd73a3cc51539d0ae9a618a338a862dcbdba09d7e0e3d309b867",
+    "dh/power.py": "3777926431e43625a6b33abd2ccc5fd1e53fc6569c7148cb444e87d3335b4697",
+    "dh/probes.py": "11492408add6e4aac20dc4f1858ef0e0a4a555d132673b5ee0f90ead6282dc18",
+    "dh/prompts.py": "3a3d222ca2b1237de105b566091625cfcbe54f1a2b5194bedd0161264fba9fd6",
+    "dh/provenance.py": "ad9771bce97023da59556bd29b8018874e6813f872f919d5bb18c49962a01ca0",
+    "dh/report.py": "3f81e8f0d534450b20593016cd943abf9ef481f5eccc44379d81918209aa05c3",
+    "dh/revlog.py": "b10a017f94d03fc73943c5102f3ec0acf65d6458bd5ce0c9fecc6c2a7c2aa0e5",
+    "dh/runner.py": "24bf59443d8b9dd60a6d78888dcd518b3e352d7c066cf2bbdf8e70fe022f7100",
+    "dh/selfcheck.py": "2cbc21762e03b2087bcae50933b8b183a1e37a422a2dcb07a2d7d876667ef17d",
+    "dh/split.py": "aeacc034ea952b7da7aaa76d1994be2f2e719aac07a8b7875011979655557315"
+  }
+}

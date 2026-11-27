@@ -1,0 +1,11 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+models:
+  - {id: sim-1875-1b,  backend: mock, cutoff_year: 1875, params_b: 1.2,  family: sim, role: ladder, mock: {horizon_years: 3,  skill: 1.0}}
+  - {id: sim-1913-7b,  backend: mock, cutoff_year: 1913, params_b: 7.0,  family: sim, role: ladder, mock: {horizon_years: 6,  skill: 1.0, scaffold_bonus: 0.15}}
+  - {id: sim-1930-13b, backend: mock, cutoff_year: 1930, params_b: 13.0, family: sim, role: ladder, mock: {horizon_years: 12, skill: 1.0, scaffold_bonus: 0.15}}
+  - {id: sim-modern,   backend: mock, cutoff_year: 2024, params_b: 7.0,  family: sim, role: control_modern, mock: {hindsight_skill: 0.97}}

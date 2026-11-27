@@ -1,0 +1,30 @@
+2026-11-05 14:20:07,981 INFO run W1_planted_horizon: 500/500 items valid, lock=NO_LOCK
+2026-11-05 14:20:07,983 INFO loading w1-1875 (mock)
+2026-11-05 14:20:08,044 INFO w1-1875 direct: 135 items scored
+2026-11-05 14:20:08,087 INFO w1-1875 debate: 135 items scored
+2026-11-05 14:20:08,130 INFO w1-1875 thought_experiment: 135 items scored
+2026-11-05 14:20:08,132 INFO w1-1875 cross_field: 1 items scored
+2026-11-05 14:20:08,133 INFO w1-1875 cross_field_placebo: 1 items scored
+2026-11-05 14:20:08,134 INFO loading w1-1913 (mock)
+2026-11-05 14:20:08,316 INFO w1-1913 direct: 388 items scored
+2026-11-05 14:20:08,392 INFO w1-1913 debate: 229 items scored
+2026-11-05 14:20:08,479 INFO w1-1913 thought_experiment: 229 items scored
+2026-11-05 14:20:08,480 INFO w1-1913 cross_field: 0 items scored
+2026-11-05 14:20:08,481 INFO w1-1913 cross_field_placebo: 0 items scored
+2026-11-05 14:20:08,482 INFO loading w1-1930 (mock)
+2026-11-05 14:20:08,662 INFO w1-1930 direct: 461 items scored
+2026-11-05 14:20:08,736 INFO w1-1930 debate: 204 items scored
+2026-11-05 14:20:08,807 INFO w1-1930 thought_experiment: 204 items scored
+2026-11-05 14:20:08,808 INFO w1-1930 cross_field: 0 items scored
+2026-11-05 14:20:08,809 INFO w1-1930 cross_field_placebo: 0 items scored
+2026-11-05 14:20:08,811 INFO loading modern-control (mock)
+2026-11-05 14:20:08,958 INFO modern-control direct: 500 items scored
+2026-11-05 14:20:08,959 INFO modern-control debate: 0 items scored
+2026-11-05 14:20:08,959 INFO modern-control thought_experiment: 0 items scored
+2026-11-05 14:20:08,959 INFO modern-control cross_field: 0 items scored
+2026-11-05 14:20:08,960 INFO modern-control cross_field_placebo: 0 items scored
+2026-11-14 09:21:38,679 INFO run W1_planted_horizon: 500/500 items valid, lock=NO_LOCK
+2026-11-14 09:21:38,758 INFO w1-1875: all work already saved, skipping
+2026-11-14 09:21:38,769 INFO w1-1913: all work already saved, skipping
+2026-11-14 09:21:38,854 INFO w1-1930: all work already saved, skipping
+2026-11-14 09:21:38,907 INFO modern-control: all work already saved, skipping

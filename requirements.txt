@@ -1,0 +1,17 @@
+# Analysis (CPU)
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+statsmodels>=0.14
+pyyaml>=6.0
+jsonschema>=4.19
+matplotlib>=3.8
+pytest>=7.4
+# Models (GPU machine)
+torch>=2.1
+transformers>=4.48
+accelerate>=0.30
+huggingface_hub>=0.23
+safetensors>=0.4
+sentencepiece>=0.2
+bitsandbytes>=0.43 ; platform_system == "Linux"

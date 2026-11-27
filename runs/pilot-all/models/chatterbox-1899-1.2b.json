@@ -1,0 +1,28 @@
+{
+  "id": "chatterbox-1899-1.2b",
+  "backend": "hf_causal",
+  "hf_repo": "tventurella/Mr.Chatterbox-1.2B",
+  "requested_revision": "e28ac4b3e4a6f70ea97b66f707d76a86d99f4f9f",
+  "resolved_revision": "e28ac4b3e4a6f70ea97b66f707d76a86d99f4f9f",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 1180260352,
+  "spec": {
+    "id": "chatterbox-1899-1.2b",
+    "backend": "hf_causal",
+    "cutoff_year": 1899,
+    "params_b": 1.2,
+    "hf_repo": "tventurella/Mr.Chatterbox-1.2B",
+    "revision": "e28ac4b3e4a6f70ea97b66f707d76a86d99f4f9f",
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "ladder",
+    "family": "chatterbox",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

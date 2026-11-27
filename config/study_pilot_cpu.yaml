@@ -1,0 +1,48 @@
+# CPU pilot copy of study.yaml: only models_file differs (D16).
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+# Discovery Horizon: study configuration. Frozen by `python -m dh freeze`.
+# Any change after freezing is detected and recorded as a deviation.
+name: discovery-horizon-study1
+run_seed: 20261026
+items: benchmark/items.jsonl
+lexicon: benchmark/anachronism_lexicon.csv
+temporal_probes: benchmark/temporal_probes.jsonl
+models_file: models_pilot_cpu.yaml
+lock_file: prereg/lock.json
+runs_dir: runs
+
+# Primary scoring rule for the 4-option items (chance = 0.25).
+#   pmi        : log p(option | puzzle) - log p(option | stem only)   [Holtzman et al. 2021]
+#   norm_token : mean log-prob per token
+#   norm_char  : log-prob per character
+#   raw        : summed log-prob
+# All four are always computed; only `primary_score` is used for hypothesis tests.
+primary_score: pmi
+# Practice / locked split (author's decision, 4 Nov 2026). "locked" needs a matching lock.
+split: locked
+
+conditions: [direct, debate, thought_experiment, cross_field, cross_field_placebo]
+scaffold_tokens: 96      # tokens per scaffold turn, greedy decoding
+debate_rounds: 2
+
+open_ended:
+  enabled: true
+  samples: 1             # sample 0 is greedy; extra samples use sample_temperature
+  max_new_tokens: 160
+  temperature: 0.0
+  sample_temperature: 0.7
+
+min_k: 0.2               # Min-K% Prob memorisation probe
+bootstrap: 2000
+
+# H4 scaffold tests: "greater" = one-sided (scaffold better than direct), or "two-sided".
+h4_alternative: greater
+
+# Secondary analysis (author's decision): also score puzzles whose context year is
+# after a model's cutoff, direct condition only, labelled `given_context`.
+given_context_secondary: true

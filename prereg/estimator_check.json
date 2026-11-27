@@ -1,0 +1,83 @@
+[
+  {
+    "n_items": 100,
+    "true_H50": 3,
+    "median_est": 3.460386047652121,
+    "bias": 0.4603860476521211,
+    "coverage_95_bootstrap": 0.69,
+    "coverage_95_profile": 0.83,
+    "median_ci_width_bootstrap": NaN
+  },
+  {
+    "n_items": 100,
+    "true_H50": 6,
+    "median_est": 5.994631297178165,
+    "bias": -0.005368702821835214,
+    "coverage_95_bootstrap": 0.8,
+    "coverage_95_profile": 0.85,
+    "median_ci_width_bootstrap": NaN
+  },
+  {
+    "n_items": 100,
+    "true_H50": 12,
+    "median_est": 12.013153224564183,
+    "bias": 0.013153224564183219,
+    "coverage_95_bootstrap": 0.91,
+    "coverage_95_profile": 0.91,
+    "median_ci_width_bootstrap": 7.029517020597895
+  },
+  {
+    "n_items": 200,
+    "true_H50": 3,
+    "median_est": 2.870174326548013,
+    "bias": -0.12982567345198692,
+    "coverage_95_bootstrap": 0.86,
+    "coverage_95_profile": 0.9,
+    "median_ci_width_bootstrap": NaN
+  },
+  {
+    "n_items": 200,
+    "true_H50": 6,
+    "median_est": 5.983234887606708,
+    "bias": -0.01676511239329237,
+    "coverage_95_bootstrap": 0.93,
+    "coverage_95_profile": 0.94,
+    "median_ci_width_bootstrap": 5.280769066681712
+  },
+  {
+    "n_items": 200,
+    "true_H50": 12,
+    "median_est": 12.279733673349941,
+    "bias": 0.27973367334994137,
+    "coverage_95_bootstrap": 0.89,
+    "coverage_95_profile": 0.88,
+    "median_ci_width_bootstrap": 4.731424318041675
+  },
+  {
+    "n_items": 400,
+    "true_H50": 3,
+    "median_est": 3.256824454279127,
+    "bias": 0.25682445427912715,
+    "coverage_95_bootstrap": 0.96,
+    "coverage_95_profile": 0.94,
+    "median_ci_width_bootstrap": 4.440469034019225
+  },
+  {
+    "n_items": 400,
+    "true_H50": 6,
+    "median_est": 5.9661863552180225,
+    "bias": -0.03381364478197746,
+    "coverage_95_bootstrap": 0.92,
+    "coverage_95_profile": 0.92,
+    "median_ci_width_bootstrap": 3.6055471491241238
+  },
+  {
+    "n_items": 400,
+    "true_H50": 12,
+    "median_est": 11.840008618460828,
+    "bias": -0.15999138153917158,
+    "coverage_95_bootstrap": 0.95,
+    "coverage_95_profile": 0.95,
+    "median_ci_width_bootstrap": 3.2678740965636237
+  }
+]

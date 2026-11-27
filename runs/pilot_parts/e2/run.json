@@ -1,0 +1,72 @@
+{
+  "author": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "Independent researcher"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project."
+  },
+  "code_version": "0.4.0",
+  "code_tree_sha256": "1aefcd5d0c02ccd9aaa726b4a6404ba21ac0efee10576140313bf86b421794eb",
+  "run_id": "pilot-cpu2",
+  "started": "2026-11-21T02:15:49Z",
+  "sessions": [
+    {
+      "started": "2026-11-21T02:15:49Z",
+      "models": [
+        "storieslm-1921"
+      ]
+    },
+    {
+      "started": "2026-11-21T04:00:46Z",
+      "models": [
+        "storieslm-1923"
+      ]
+    },
+    {
+      "started": "2026-11-21T05:44:46Z",
+      "models": [
+        "storieslm-1925"
+      ]
+    },
+    {
+      "started": "2026-11-21T07:26:39Z",
+      "models": [
+        "storieslm-1927"
+      ]
+    },
+    {
+      "started": "2026-11-21T09:06:49Z",
+      "models": [
+        "storieslm-1929"
+      ]
+    },
+    {
+      "started": "2026-11-21T10:50:41Z",
+      "models": [
+        "storieslm-1931"
+      ]
+    }
+  ],
+  "seed": 20261026,
+  "lock": {
+    "status": "NO_LOCK",
+    "note": "No preregistration lock found. Run `dh freeze` first."
+  },
+  "split": "practice",
+  "run_kind": "exploratory (practice split)",
+  "n_items_in_split": 100,
+  "n_items_total": 500,
+  "n_items_valid": 100,
+  "conditions": [
+    "direct"
+  ],
+  "primary_score": "pmi",
+  "h4_alternative": "greater",
+  "deviations": [
+    "NO_LOCK"
+  ],
+  "finished": "2026-11-21T12:29:28Z"
+}

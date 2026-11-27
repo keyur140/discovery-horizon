@@ -1,0 +1,28 @@
+{
+  "id": "talkie-web-13b-base",
+  "backend": "hf_causal",
+  "hf_repo": "xlr8harder/talkie-web-13b-base-tf",
+  "requested_revision": "963f2bba0c3fceacb69f57f671015ca3eb162808",
+  "resolved_revision": "963f2bba0c3fceacb69f57f671015ca3eb162808",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 13280216760,
+  "spec": {
+    "id": "talkie-web-13b-base",
+    "backend": "hf_causal",
+    "cutoff_year": 2024,
+    "params_b": 13.0,
+    "hf_repo": "xlr8harder/talkie-web-13b-base-tf",
+    "revision": "963f2bba0c3fceacb69f57f671015ca3eb162808",
+    "trust_remote_code": true,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 4096,
+    "role": "control_web",
+    "family": "talkie",
+    "chat": false,
+    "enabled": true,
+    "notes": "Same converter as talkie-1930 (D22); checked by scripts/check_talkie_repack.py web.",
+    "mock": {}
+  }
+}

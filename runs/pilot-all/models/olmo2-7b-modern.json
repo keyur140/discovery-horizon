@@ -1,0 +1,28 @@
+{
+  "id": "olmo2-7b-modern",
+  "backend": "hf_causal",
+  "hf_repo": "allenai/OLMo-2-1124-7B",
+  "requested_revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+  "resolved_revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 7298617344,
+  "spec": {
+    "id": "olmo2-7b-modern",
+    "backend": "hf_causal",
+    "cutoff_year": 2024,
+    "params_b": 7.3,
+    "hf_repo": "allenai/OLMo-2-1124-7B",
+    "revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "control_modern",
+    "family": "olmo",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

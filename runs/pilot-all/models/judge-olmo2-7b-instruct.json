@@ -1,0 +1,28 @@
+{
+  "id": "judge-olmo2-7b-instruct",
+  "backend": "hf_causal",
+  "hf_repo": "allenai/OLMo-2-1124-7B-Instruct",
+  "requested_revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+  "resolved_revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 7298617344,
+  "spec": {
+    "id": "judge-olmo2-7b-instruct",
+    "backend": "hf_causal",
+    "cutoff_year": 2024,
+    "params_b": 7.3,
+    "hf_repo": "allenai/OLMo-2-1124-7B-Instruct",
+    "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 2048,
+    "role": "judge",
+    "family": "",
+    "chat": true,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

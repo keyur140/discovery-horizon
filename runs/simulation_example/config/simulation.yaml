@@ -1,0 +1,24 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+# Simulated run: same pipeline, simulated models with a planted horizon.
+# Used to prove the analysis recovers a known answer before any real run.
+is_simulation: true
+name: simulation
+run_seed: 7
+items: benchmark/sim/sim_items.jsonl
+lexicon: benchmark/anachronism_lexicon.csv
+temporal_probes: benchmark/temporal_probes.jsonl
+models_file: models_sim.yaml
+lock_file: prereg/lock_sim.json
+runs_dir: runs
+primary_score: pmi
+split: all
+conditions: [direct, debate, thought_experiment, cross_field, cross_field_placebo]
+scaffold_tokens: 16
+debate_rounds: 1
+open_ended: {enabled: false}
+min_k: 0.2

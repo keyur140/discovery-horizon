@@ -1,0 +1,35 @@
+/* Discovery Horizon print style. Author: KEYUR SHAILESHKUMAR PATEL. MIT licence. */
+:root { --ink:#1b1f24; --muted:#5c6670; --rule:#d8dde3; --accent:#1f5fbf; --soft:#f3f6fa; }
+html { font-size: 10pt; }
+body { font-family: "Inter","Noto Sans","DejaVu Sans",sans-serif; color: var(--ink); background:#fff;
+       line-height: 1.5; max-width: none; margin: 0; padding: 0; }
+header#title-block-header { display: none; }
+h1, h2, h3, h4 { line-height: 1.25; color: var(--ink); break-after: avoid; }
+h1 { font-size: 19pt; break-before: page; border-bottom: 2px solid var(--accent); padding-bottom: 4pt; margin-top: 0; }
+h2 { font-size: 13.5pt; margin-top: 18pt; color: var(--accent); }
+h3 { font-size: 11.5pt; margin-top: 14pt; }
+h4 { font-size: 10.5pt; }
+p, li { orphans: 3; widows: 3; }
+a { color: var(--accent); text-decoration: none; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: var(--soft); padding: 0 2px; border-radius: 2px; overflow-wrap: anywhere; }
+pre { background: var(--soft); border: 1px solid var(--rule); padding: 6pt 8pt; font-size: 7.6pt;
+      white-space: pre-wrap; overflow-wrap: anywhere; break-inside: auto; }
+pre code { background: none; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 8.4pt; break-inside: auto; }
+th, td { border: 1px solid var(--rule); padding: 3pt 5pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+th { background: var(--soft); }
+tr { break-inside: avoid; }
+img { max-width: 100%; display: block; margin: 8pt auto; break-inside: avoid; }
+blockquote { border-left: 3px solid var(--accent); margin-left: 0; padding-left: 10pt; color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--rule); margin: 14pt 0; }
+.cover { min-height: 250mm; display: flex; flex-direction: column; }
+.cover .kicker { color: var(--muted); font-size: 9pt; letter-spacing: .04em; text-transform: uppercase; margin-top: 14mm; }
+.cover h1.title { font-size: 28pt; border: none; break-before: avoid; margin: 6pt 0 4pt; }
+.cover .subtitle { font-size: 13pt; color: var(--muted); margin-top: 0; }
+.cover .author { margin-top: 16mm; border-top: 1px solid var(--rule); padding-top: 8pt; }
+.cover .ai { margin-top: 8mm; background: var(--soft); border-left: 3px solid var(--accent); padding: 8pt 10pt; font-size: 9pt; }
+.cover .contents { margin-top: 6mm; font-size: 8.6pt; }
+.cover .contents ol { columns: 2; column-gap: 10mm; margin: 0; padding-left: 14pt; }
+.cover .contents li { break-inside: avoid; }
+.cover .licence { margin-top: auto; color: var(--muted); font-size: 8.5pt; }
+th:first-child, td:first-child { min-width: 17mm; }

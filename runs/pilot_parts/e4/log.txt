@@ -1,0 +1,30 @@
+2026-11-21 02:15:59,017 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 02:15:59,018 INFO loading storieslm-1945 (suproteem/StoriesLM-v2-1945)
+2026-11-21 02:57:14,323 INFO storieslm-1945 direct: 100 items scored
+2026-11-21 03:07:59,969 INFO storieslm-1945 direct_wording_b: 27 items scored
+2026-11-21 03:18:50,627 INFO storieslm-1945 direct_wording_c: 27 items scored
+2026-11-21 03:19:11,667 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 03:19:11,669 INFO loading storieslm-1947 (suproteem/StoriesLM-v2-1947)
+2026-11-21 04:00:41,543 INFO storieslm-1947 direct: 100 items scored
+2026-11-21 04:10:13,676 INFO storieslm-1947 direct_wording_b: 24 items scored
+2026-11-21 04:19:48,310 INFO storieslm-1947 direct_wording_c: 24 items scored
+2026-11-21 04:20:08,047 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 04:20:08,049 INFO loading storieslm-1949 (suproteem/StoriesLM-v2-1949)
+2026-11-21 05:01:29,271 INFO storieslm-1949 direct: 100 items scored
+2026-11-21 05:09:56,610 INFO storieslm-1949 direct_wording_b: 22 items scored
+2026-11-21 05:18:28,379 INFO storieslm-1949 direct_wording_c: 22 items scored
+2026-11-21 05:18:48,166 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 05:18:48,168 INFO loading storieslm-1951 (suproteem/StoriesLM-v2-1951)
+2026-11-21 06:00:12,847 INFO storieslm-1951 direct: 100 items scored
+2026-11-21 06:08:02,382 INFO storieslm-1951 direct_wording_b: 20 items scored
+2026-11-21 06:16:14,571 INFO storieslm-1951 direct_wording_c: 20 items scored
+2026-11-21 06:16:36,006 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 06:16:36,009 INFO loading storieslm-1953 (suproteem/StoriesLM-v2-1953)
+2026-11-21 06:59:40,519 INFO storieslm-1953 direct: 100 items scored
+2026-11-21 07:06:25,038 INFO storieslm-1953 direct_wording_b: 17 items scored
+2026-11-21 07:13:14,548 INFO storieslm-1953 direct_wording_c: 17 items scored
+2026-11-21 07:13:35,240 INFO run pilot-cpu2: 100/500 items valid, lock=NO_LOCK
+2026-11-21 07:13:35,244 INFO loading storieslm-1955 (suproteem/StoriesLM-v2-1955)
+2026-11-21 07:56:26,864 INFO storieslm-1955 direct: 100 items scored
+2026-11-21 08:02:07,305 INFO storieslm-1955 direct_wording_b: 14 items scored
+2026-11-21 08:07:44,958 INFO storieslm-1955 direct_wording_c: 14 items scored

@@ -1,0 +1,50 @@
+{
+  "storieslm-1933": {
+    "status": "ok",
+    "minutes": 80.0,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T03:35:39Z",
+    "last_lines": []
+  },
+  "storieslm-1935": {
+    "status": "ok",
+    "minutes": 79.1,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T04:54:48Z",
+    "last_lines": []
+  },
+  "storieslm-1937": {
+    "status": "ok",
+    "minutes": 76.5,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T06:11:22Z",
+    "last_lines": []
+  },
+  "storieslm-1939": {
+    "status": "ok",
+    "minutes": 76.7,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T07:28:08Z",
+    "last_lines": []
+  },
+  "storieslm-1941": {
+    "status": "ok",
+    "minutes": 70.3,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T08:38:26Z",
+    "last_lines": []
+  },
+  "storieslm-1943": {
+    "status": "ok",
+    "minutes": 67.8,
+    "role": "ladder",
+    "params_b": 0.1,
+    "finished": "2026-11-21T09:46:18Z",
+    "last_lines": []
+  }
+}

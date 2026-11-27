@@ -1,0 +1,26 @@
+{
+  "id": "storieslm-1933",
+  "backend": "hf_masked",
+  "hf_repo": "suproteem/StoriesLM-v2-1933",
+  "requested_revision": "1c5dd95f39b7b7026d71a068869210a56757b548",
+  "resolved_revision": "1c5dd95f39b7b7026d71a068869210a56757b548",
+  "n_parameters": 149655232,
+  "spec": {
+    "id": "storieslm-1933",
+    "backend": "hf_masked",
+    "cutoff_year": 1933,
+    "params_b": 0.1,
+    "hf_repo": "suproteem/StoriesLM-v2-1933",
+    "revision": "1c5dd95f39b7b7026d71a068869210a56757b548",
+    "trust_remote_code": false,
+    "dtype": "float32",
+    "quantization": null,
+    "max_context": 512,
+    "role": "ladder",
+    "family": "storieslm",
+    "chat": false,
+    "enabled": true,
+    "notes": "",
+    "mock": {}
+  }
+}

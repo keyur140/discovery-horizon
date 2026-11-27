@@ -1,0 +1,28 @@
+{
+  "id": "talkie-1930-13b-base",
+  "backend": "hf_causal",
+  "hf_repo": "xlr8harder/talkie-1930-13b-base-tf",
+  "requested_revision": "7cf020702ef7fd68ac16c85aaea389206ded519e",
+  "resolved_revision": "7cf020702ef7fd68ac16c85aaea389206ded519e",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "n_parameters": 13280216760,
+  "spec": {
+    "id": "talkie-1930-13b-base",
+    "backend": "hf_causal",
+    "cutoff_year": 1930,
+    "params_b": 13.0,
+    "hf_repo": "xlr8harder/talkie-1930-13b-base-tf",
+    "revision": "7cf020702ef7fd68ac16c85aaea389206ded519e",
+    "trust_remote_code": true,
+    "dtype": "bfloat16",
+    "quantization": null,
+    "max_context": 4096,
+    "role": "ladder",
+    "family": "talkie",
+    "chat": false,
+    "enabled": true,
+    "notes": "Third-party conversion (D22). scripts/check_talkie_repack.py compares it to the official package.",
+    "mock": {}
+  }
+}

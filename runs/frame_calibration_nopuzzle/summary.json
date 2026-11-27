@@ -1,0 +1,113 @@
+{
+  "olmo2-7b-modern": {
+    "F0_period_stem": {
+      "n": 100,
+      "acc_pmi": 0.31,
+      "acc_raw": 0.11,
+      "acc_per_char": 0.17,
+      "pick_is_longest": 0.27
+    },
+    "F1_baseline_question": {
+      "n": 100,
+      "acc_pmi": 0.18,
+      "acc_raw": 0.11,
+      "acc_per_char": 0.17,
+      "pick_is_longest": 0.21
+    },
+    "F2_later_established": {
+      "n": 100,
+      "acc_pmi": 0.34,
+      "acc_raw": 0.14,
+      "acc_per_char": 0.16,
+      "pick_is_longest": 0.26
+    },
+    "F3_listed_then_cloze": {
+      "n": 100,
+      "acc_pmi": 0.32,
+      "acc_raw": 0.28,
+      "acc_per_char": 0.38,
+      "pick_is_longest": 0.2
+    },
+    "F4_lettered": {
+      "n": 100,
+      "acc_pmi": 0.51,
+      "acc_raw": 0.51,
+      "acc_per_char": 0.51,
+      "pick_is_longest": 0.3
+    }
+  },
+  "qwen2.5-7b-modern": {
+    "F0_period_stem": {
+      "n": 100,
+      "acc_pmi": 0.16,
+      "acc_raw": 0.13,
+      "acc_per_char": 0.17,
+      "pick_is_longest": 0.38
+    },
+    "F1_baseline_question": {
+      "n": 100,
+      "acc_pmi": 0.24,
+      "acc_raw": 0.13,
+      "acc_per_char": 0.17,
+      "pick_is_longest": 0.23
+    },
+    "F2_later_established": {
+      "n": 100,
+      "acc_pmi": 0.21,
+      "acc_raw": 0.17,
+      "acc_per_char": 0.17,
+      "pick_is_longest": 0.32
+    },
+    "F3_listed_then_cloze": {
+      "n": 100,
+      "acc_pmi": 0.28,
+      "acc_raw": 0.38,
+      "acc_per_char": 0.4,
+      "pick_is_longest": 0.22
+    },
+    "F4_lettered": {
+      "n": 100,
+      "acc_pmi": 0.58,
+      "acc_raw": 0.58,
+      "acc_per_char": 0.58,
+      "pick_is_longest": 0.32
+    }
+  },
+  "talkie-web-13b-base": {
+    "F0_period_stem": {
+      "n": 100,
+      "acc_pmi": 0.29,
+      "acc_raw": 0.13,
+      "acc_per_char": 0.11,
+      "pick_is_longest": 0.28
+    },
+    "F1_baseline_question": {
+      "n": 100,
+      "acc_pmi": 0.32,
+      "acc_raw": 0.13,
+      "acc_per_char": 0.11,
+      "pick_is_longest": 0.32
+    },
+    "F2_later_established": {
+      "n": 100,
+      "acc_pmi": 0.35,
+      "acc_raw": 0.13,
+      "acc_per_char": 0.13,
+      "pick_is_longest": 0.24
+    },
+    "F3_listed_then_cloze": {
+      "n": 100,
+      "acc_pmi": 0.27,
+      "acc_raw": 0.33,
+      "acc_per_char": 0.37,
+      "pick_is_longest": 0.21
+    },
+    "F4_lettered": {
+      "n": 100,
+      "acc_pmi": 0.32,
+      "acc_raw": 0.32,
+      "acc_per_char": 0.32,
+      "pick_is_longest": 0.2
+    }
+  }
+}

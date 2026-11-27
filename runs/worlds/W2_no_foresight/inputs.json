@@ -1,0 +1,30 @@
+{
+  "items": {
+    "/home/user/dh/discovery-horizon/benchmark/items.jsonl": "78696bac5b87cb9a80f7be7d8c628281b853c5980aaafe42dd801c019c600104"
+  },
+  "configs": {
+    "/home/user/dh/discovery-horizon/config/worlds/W2_no_foresight.yaml": "09d50991b3139c1b698bb8ab49c7e6f16efd45690e16b654c586de9a0baf98cd",
+    "/home/user/dh/discovery-horizon/config/worlds/models_W2_no_foresight.yaml": "04a6372efd0290a07b93bc471f17f5c03378c07fd6d2da99d64aeb1eaddff637"
+  },
+  "code_tree_sha256": "975862beb0214b477a723ca1b752dfd55fc21f0ee0d0c84f035e4d5d6cdb71c1",
+  "code_files": {
+    "dh/__init__.py": "245cd031dce0be834258fdf62ce145ce327ba429ab28719423ad1882e4556487",
+    "dh/__main__.py": "97c74a1866104b26738c2b1322a51448bef144c5e03fe019cca002ec9458e72a",
+    "dh/analysis.py": "1b9ba608a0919b363f5da8ce8fe33645297b568840b3789ab5133236a5ea4e1b",
+    "dh/authorship.py": "08f550b1db4895b557f4f718fa6b1b9af79b57d8c52c5444efd3fe1aead1e22e",
+    "dh/benchmark.py": "11f182ca565fbb9d500424e8b88c6113040d93e2318b35a66537de5353a262b3",
+    "dh/cli.py": "6ed149a1a7cce9cbb60e79d2698aa1aa9db0f8b4fd6f9df2909942e13c410cb4",
+    "dh/cues.py": "aa1ab3c9b331c9e42ed383fcb78365a68799b3da46f3ab997e84f766844f5a50",
+    "dh/hashing.py": "c9d96af477aa0fecef4dc03d570c9d5c0d3f2562dd4e71bd035ef33080afa9a0",
+    "dh/judge.py": "29f32f6ebe55331e3228332e8402122d4ed3751c188588d0c33fe0cf99b30307",
+    "dh/models.py": "92e41a338392a2855906c8abf3895bc19071e26ffa97cc0e8a99c8c80be42c2a",
+    "dh/power.py": "3777926431e43625a6b33abd2ccc5fd1e53fc6569c7148cb444e87d3335b4697",
+    "dh/probes.py": "11492408add6e4aac20dc4f1858ef0e0a4a555d132673b5ee0f90ead6282dc18",
+    "dh/prompts.py": "ce3ac4acea4eda23f46fe1a0fd4dc830c04b031c4784abd6578c382f818160bd",
+    "dh/provenance.py": "ad9771bce97023da59556bd29b8018874e6813f872f919d5bb18c49962a01ca0",
+    "dh/report.py": "7fb25f6f9c8f705f783cdc94462aacccff4975aa881a068efd3a3411df1b7b7e",
+    "dh/runner.py": "25e88070dd6bc3ac34bb495279ac0686a8e70709cc97bc28def7ab746bfa239f",
+    "dh/selfcheck.py": "fb29d46799eb9ca0e29c8e7a3915d4587166a2fafcd603dc81eaf46a92116a74",
+    "dh/split.py": "2b378496e9b969cfa0f0b390ac5a6d19950948739ea7644aa117037f02e0e4c8"
+  }
+}

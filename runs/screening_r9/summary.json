@@ -1,0 +1,19 @@
+{
+  "models": [
+    "olmo2-7b-modern",
+    "qwen2.5-7b-modern"
+  ],
+  "n_items": 6,
+  "fail_lettered": [
+    "CHE-1881-AMIDE-LOSES-A-CARBON",
+    "PHY-1937-NUCLEUS-SWALLOWS-ITS-ELECTRON"
+  ],
+  "fail_pmi": [
+    "CHE-1881-AMIDE-LOSES-A-CARBON",
+    "MED-1937-CHICK-TISSUE-TAMES-THE-VIRUS",
+    "MED-1959-EXTRA-X-IN-THE-MEN",
+    "PHY-1890-FILINGS-CONDUCT-AFTER-A-SPARK"
+  ],
+  "n_fail_lettered": 2,
+  "n_fail_pmi": 4
+}

@@ -1,0 +1,34 @@
+models:
+- id: w1-1875
+  backend: mock
+  cutoff_year: 1875
+  params_b: 7.0
+  family: sim
+  role: ladder
+  mock:
+    horizon_years: 8
+- id: w1-1913
+  backend: mock
+  cutoff_year: 1913
+  params_b: 7.0
+  family: sim
+  role: ladder
+  mock:
+    horizon_years: 6
+    scaffold_bonus: 0.15
+- id: w1-1930
+  backend: mock
+  cutoff_year: 1930
+  params_b: 7.0
+  family: sim
+  role: ladder
+  mock:
+    horizon_years: 12
+- id: modern-control
+  backend: mock
+  cutoff_year: 2024
+  params_b: 7.0
+  family: sim
+  role: control_modern
+  mock:
+    hindsight_skill: 0.97

@@ -1,0 +1,48 @@
+{
+  "author": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "Independent researcher"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project."
+  },
+  "code_version": "0.4.0",
+  "code_tree_sha256": "975862beb0214b477a723ca1b752dfd55fc21f0ee0d0c84f035e4d5d6cdb71c1",
+  "run_id": "W3_leaky_model",
+  "started": "2026-11-05T14:20:32Z",
+  "sessions": [
+    {
+      "started": "2026-11-05T14:20:32Z",
+      "models": "all"
+    },
+    {
+      "started": "2026-11-14T09:21:55Z",
+      "models": "all"
+    }
+  ],
+  "seed": 7,
+  "lock": {
+    "status": "NO_LOCK",
+    "note": "No preregistration lock found. Run `dh freeze` first."
+  },
+  "split": "all",
+  "run_kind": "simulation",
+  "n_items_in_split": 500,
+  "n_items_total": 500,
+  "n_items_valid": 500,
+  "conditions": [
+    "direct",
+    "debate",
+    "thought_experiment",
+    "cross_field",
+    "cross_field_placebo"
+  ],
+  "primary_score": "pmi",
+  "h4_alternative": "greater",
+  "deviations": [
+    "NO_LOCK"
+  ],
+  "finished": "2026-11-14T09:21:55Z"
+}

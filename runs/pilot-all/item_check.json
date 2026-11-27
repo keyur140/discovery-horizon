@@ -1,0 +1,593 @@
+{
+  "n_items": 500,
+  "errors": {},
+  "warnings": {
+    "PHY-1900-ENERGY-QUANTA": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1905-LIGHT-QUANTA": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1905-RELATIVITY": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1913-ATOM-ORBITS": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1915-CURVED-GRAVITY": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1925-ELECTRON-ROTATION": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1931-ANTI-ELECTRON": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1956-MIRROR-ASYMMETRY": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "PHY-1957-ELECTRON-PAIRS": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1916-SHARED-PAIR-BOND": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1934-MADE-RADIOACTIVE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1907-HARD-SYNTHETIC-RESIN": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "MED-1921-PANCREAS-EXTRACT": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1928-MOULD-KILLS-GERMS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1944-HEREDITY-SUBSTANCE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1947-CRYSTAL-AMPLIFIER": [
+      "negation in option(s) [0, 1, 3] (0 = correct)"
+    ],
+    "INV-1930-GAS-JET-PROPULSION": [
+      "negation in option(s) [0, 2] (0 = correct)"
+    ],
+    "INV-1936-RULE-MACHINE": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "CHE-1906-HEAT-THEOREM": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1937-ELEMENT-43-ARTIFICIAL": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "CHE-1923-ACID-GIVES-HYDROGEN": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1933-HIGH-PRESSURE-WAX": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1931-OIL-RESISTANT-RUBBER": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1921-ENGINE-KNOCK-CURE": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "CHE-1938-SILICON-OXYGEN-CHAINS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1913-RADIOACTIVE-LABEL": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1931-BENZENE-SHARED-ELECTRONS": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "CHE-1926-ENZYME-CRYSTAL": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1913-ENZYME-SATURATION": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "CHE-1923-ION-CLOUD": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1953-PROTEIN-SEQUENCE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1913-DISPLACEMENT-RULE": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "CHE-1935-ACTIVATED-COMPLEX": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1955-MAN-MADE-DIAMOND": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1932-HARD-WATER-CLEANER": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "CHE-1924-SPINNING-SOLUTIONS": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1927-QUANTUM-BOND": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1946-CARBON-CLOCK": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1915-HEAT-PROOF-GLASS": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "CHE-1884-BALANCE-RESISTS-CHANGE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1887-SALTS-SPLIT-IN-WATER": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "CHE-1894-HEAVY-NITROGEN-FROM-AIR": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "CHE-1895-SUN-ELEMENT-ON-EARTH": [
+      "negation in option(s) [0, 1, 3] (0 = correct)"
+    ],
+    "CHE-1897-GENTLER-WILLOW-REMEDY": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1962-INERT-GAS-COMPOUND": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1950-PUCKERED-RINGS": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "CHE-1958-HEAVY-ATOM-PROTEIN-MAP": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "CHE-1951-SPIRAL-PROTEIN-CHAIN": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1882-SAME-DROP-FOR-SAME-NUMBER": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1945-CRYSTAL-MAP-OF-MOLECULE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "CHE-1950-PAIRED-BASE-AMOUNTS": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1881-WARM-GROWN-WEAK-GERM": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "MED-1882-THREADS-SPLIT-LENGTHWISE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1889-GLAND-REMOVED-SUGAR": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "MED-1890-SERUM-AGAINST-POISON": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1964-HELPING-KIN-SPREADS-TRAITS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1930-RARER-SEX-PAYS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1940-PURIFIED-MOULD-JUICE-CURES": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "MED-1951-RED-BELLY-RELEASES-ATTACK": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "MED-1958-WARBLERS-SPLIT-THE-TREE": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1944-BLUE-BABY-SHUNT": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1955-FERMENTS-SHUT-IN-BAGS": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "MED-1955-BRAIN-SENDS-SUBSTANCES-DOWN": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "MED-1955-DUMMY-PILL-THIRD-IMPROVE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1949-GLYCERINE-SAVES-FROZEN-CELLS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1958-SURFACE-MARKERS-REJECTION": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "INV-1880-VOICE-ON-A-SUNBEAM": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1952-STRIPED-CODE-READER": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1945-SHORT-WAVES-COOK-FOOD": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1883-EDDIES-ONE-NUMBER": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "PHY-1891-EARTH-WOBBLE-LONGER": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1926-HIGH-RIVER-OF-WIND": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1942-SUN-RADIO-BURSTS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "CHE-1916-ONE-LAYER-ON-SURFACE": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "INV-1888-TURNING-FIELD-MOTOR": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1957-STEP-ROCKET-MOON": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1904-ONE-WAY-BULB": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "INV-1906-VOICE-ON-STEADY-WAVE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1910-RARE-GAS-SIGNS": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "INV-1913-GAS-IN-LAMP": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "INV-1918-BEAT-DOWN-RECEIVER": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1922-SOUND-STRIP-ON-FILM": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1936-TWO-ROTOR-LIFT": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "INV-1945-SET-BY-NUMBER-MACHINE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1942-PILE-OF-URANIUM": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "INV-1948-TOP-RATE-OF-MESSAGES": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1953-OUTSIDE-BODY-PUMP": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1958-SKIN-PULSE-HEART": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1892-IRON-RODS-IN-CONCRETE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "INV-1924-QUICK-FROZEN-FOOD": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1962-RELAY-ON-ARTIFICIAL-MOON": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1937-SAMPLED-CODED-VOICE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1956-UNDERSEA-AMPLIFIED-CABLE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1951-STEADY-PILE-STEAM": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1885-STEEL-FRAME-TALL-BUILDING": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1885-CHAIN-DRIVEN-SMALL-WHEELS": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "INV-1886-PASTE-FILLED-CELL": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1909-GLASS-WITH-FILM-BETWEEN": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "INV-1940-WIND-TWISTS-SLENDER-BRIDGE": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "INV-1947-FASTER-THAN-SOUND-FLIGHT": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1900-PARTICULATE-HEREDITY": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "MED-1905-SEX-CHROMOSOME": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1913-LINKAGE-MAP": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1908-STABLE-PROPORTIONS": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1914-IODINE-HORMONE": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "MED-1902-HARMFUL-SECOND-DOSE": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1911-CANCER-BY-FILTRATE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1940-CLOVER-BLOOD-THINNER": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1937-BLOCK-ALLERGIC-AGENT": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1903-HEART-CURRENT-RECORD": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1954-TWIN-KIDNEY-GRAFT": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1941-ONE-FACTOR-ONE-FERMENT": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1943-RANDOM-RESISTANCE": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "MED-1935-CRYSTALLINE-VIRUS": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "MED-1945-FLUORIDE-TEETH": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1903-RAYS-SHRINK-TUMOURS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1942-CURARE-RELAXATION": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1947-SHOCK-RESTARTS-HEART": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1953-DREAMING-SLEEP": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1926-PREDATOR-PREY-CYCLES": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1935-FIRST-SEEN-PARENT": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1925-UPRIGHT-APE-FOSSIL": [
+      "negation in option(s) [0, 2] (0 = correct)"
+    ],
+    "MED-1932-ORNITHINE-CYCLE-UREA": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1949-POLIO-IN-FLASK-CELLS": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1960-DAILY-PILL-STOPS-OVULATION": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1934-SAME-FOOD-ONE-SURVIVES": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1961-THREE-LETTER-CODE": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "MED-1946-MUSTARD-SHRINKS-LYMPH": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1936-ONE-RESPONSE-TO-ALL-HARMS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1946-BACTERIA-MIX-HEREDITY": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1957-NO-NEW-MEMORIES": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "MED-1959-SLANTED-EDGE-CELLS": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "MED-1953-BEFORE-BIRTH-TOLERANCE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1952-COOLED-BODY-HEART-SURGERY": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1960-CHEST-PRESSING-REVIVAL": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1953-SHORT-STIFF-WHEAT": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1922-BREEDING-FOOD-FACTOR": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "MED-1884-COCA-NUMBS-EYE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "MED-1885-WEAKENED-NERVE-VACCINE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1888-SEPARATE-NERVE-CELLS": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "MED-1897-JUICE-WITHOUT-CELLS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "MED-1929-TUBE-UP-ARM-VEIN": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "MED-1952-CAGED-BALL-VALVE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1955-DARK-MOTHS-SOOTY-TREES": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "MED-1941-MOTHERS-MEASLES-HARMS-CHILD": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1961-SAFE-DRUG-HARMS-UNBORN": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "MED-1933-STARCHY-GRUEL-SWELLING": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "MED-1937-CROCUS-POISON-DOUBLES": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "MED-1953-LOW-FOOD-SUBSTANCE-DIET": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "MED-1928-DEAD-GERMS-PASS-TRAIT": [
+      "negation in option(s) [1, 2] (0 = correct)"
+    ],
+    "MED-1916-LIVER-ANTI-CLOTTING": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1906-EARTH-CORE": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1913-ATOMIC-NUMBER": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1919-NITROGEN-TRANSMUTED": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1919-WHOLE-NUMBER-MASSES": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1922-SPACE-QUANTIZATION": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1925-EXCLUSION": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "PHY-1927-UNCERTAINTY": [
+      "negation in option(s) [0, 1, 2] (0 = correct)"
+    ],
+    "PHY-1928-SHIFTED-SCATTERED-LIGHT": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1930-UNSEEN-PARTICLE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1938-FRICTIONLESS-HELIUM": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "PHY-1931-STAR-COLLAPSE-LIMIT": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1932-STATIC-FROM-STARS": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1907-VIBRATIONS-FREEZE": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1927-ELECTRONS-IN-METALS": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "PHY-1948-LEFTOVER-GLOW": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1955-NEGATIVE-PROTON": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1907-ROCK-CLOCK": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1958-RADIATION-BELTS": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1933-INVISIBLE-MASS": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "PHY-1947-TWO-MESONS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1880-SQUEEZED-CRYSTAL-CHARGE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1887-NO-DRIFT-THROUGH-ETHER": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1887-SPARK-MADE-WAVES": [
+      "negation in option(s) [1, 2, 3] (0 = correct)"
+    ],
+    "PHY-1887-LIGHT-DISCHARGES-METAL": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "PHY-1895-PENETRATING-RAYS": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "PHY-1896-MAGNET-SPLITS-LINES": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1930-SMALL-PLANET-BEYOND": [
+      "negation in option(s) [2] (0 = correct)"
+    ],
+    "PHY-1908-LAST-GAS-LIQUEFIED": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "PHY-1909-ONE-SMALLEST-CHARGE": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1913-FIELD-SPLITS-LINES": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1915-SMALL-DENSE-HOT-STAR": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1919-STARLIGHT-BENDS-AT-SUN": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1929-FLIPPING-EARTH-FIELD": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1960-RISING-CARBONIC-ACID": [
+      "negation in option(s) [1, 3] (0 = correct)"
+    ],
+    "PHY-1930-DIMMING-DUST-IN-SPACE": [
+      "negation in option(s) [0] (0 = correct)"
+    ],
+    "PHY-1936-SOLID-INNER-CORE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1939-HEAVY-STAR-COLLAPSE": [
+      "negation in option(s) [0, 1] (0 = correct)"
+    ],
+    "PHY-1900-LIGHT-PUSHES": [
+      "negation in option(s) [1, 2, 3] (0 = correct)"
+    ],
+    "PHY-1917-LIGHT-TRIGGERS-LIGHT": [
+      "negation in option(s) [2, 3] (0 = correct)"
+    ],
+    "PHY-1927-WHOLE-GALAXY-TURNS": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1963-TINY-ERRORS-GROW": [
+      "negation in option(s) [0, 3] (0 = correct)"
+    ],
+    "PHY-1950-WEATHER-BY-MACHINE": [
+      "negation in option(s) [3] (0 = correct)"
+    ],
+    "PHY-1959-LIGHT-CLIMBING-TOWER": [
+      "negation in option(s) [1] (0 = correct)"
+    ],
+    "PHY-1957-ELEMENTS-BUILT-IN-STARS": [
+      "negation in option(s) [2] (0 = correct)"
+    ]
+  },
+  "duplicates": [],
+  "n_valid": 500
+}
