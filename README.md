@@ -2,7 +2,8 @@
 
 **How many years ahead can a time-frozen language model see?**
 
-[![Preregistration](https://img.shields.io/badge/OSF-preregistration%20pending-lightgrey)](prereg/PREREGISTRATION.md)
+[![Preregistration](https://img.shields.io/badge/OSF-preregistered%20aevj8-success)](https://osf.io/aevj8/)
+[![DOI](https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2FAEVJ8-blue)](https://doi.org/10.17605/OSF.IO/AEVJ8)
 [![Status](https://img.shields.io/badge/status-frozen%2C%20before%20confirmatory%20run-blue)](prereg/lock.json)
 [![Benchmark](https://img.shields.io/badge/benchmark-1012%20items-00b894)](benchmark/items.jsonl)
 [![Pre-freeze audit](https://img.shields.io/badge/pre--freeze%20audit-96%2F96%20checks-success)](docs/PREREG_AUDIT.md)
@@ -23,8 +24,9 @@ This repository holds the whole Study 1 package: the **Discovery Horizon
 benchmark** (1012 discovery puzzles), the code, the preregistration, the frozen
 hash lock, the item screen, the exploratory pilot and every log.
 
-> **Where things stand (27 Nov 2026).** The plan is frozen (`prereg/lock.json`,
-> version 0.6.0) and about to be registered on OSF. **No time-frozen model has
+> **Where things stand (28 Nov 2026).** The plan is frozen (`prereg/lock.json`,
+> version 0.6.0) and preregistered on OSF: https://osf.io/aevj8/
+> (DOI 10.17605/OSF.IO/AEVJ8, 28 Nov 2026). **No time-frozen model has
 > seen any of the 806 locked items.** The only real-model results so far come
 > from an exploratory pilot on practice items, and in that pilot **no model met
 > the foresight rule**.
@@ -210,7 +212,7 @@ full run is estimated at about 75 GPU-hours.
 
 ## How to cite
 
-PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries* (Version 0.6.0) [Software and benchmark]. https://github.com/keyur140/discovery-horizon. ORCID: https://orcid.org/0009-0008-5261-043X. OSF preregistration: link added after registration.
+PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries* (Version 0.6.0) [Software and benchmark]. https://github.com/keyur140/discovery-horizon. ORCID: https://orcid.org/0009-0008-5261-043X. OSF preregistration: https://doi.org/10.17605/OSF.IO/AEVJ8.
 
 ```bibtex
 @software{patel2026discoveryhorizon,
@@ -219,6 +221,7 @@ PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many ye
   year    = {2026},
   version = {0.6.0},
   url     = {https://github.com/keyur140/discovery-horizon},
+  doi     = {10.17605/OSF.IO/AEVJ8},
   note    = {ORCID https://orcid.org/0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.}
 }
 ```
