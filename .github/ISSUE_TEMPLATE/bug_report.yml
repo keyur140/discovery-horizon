@@ -1,0 +1,23 @@
+# Discovery Horizon. Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Conducted independently; not an official Brunel University London project.
+name: Bug in the code
+description: Something in src/ or scripts/ does not work as documented.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Code in src/ is frozen by prereg/lock.json; a confirmed bug is fixed as a logged deviation.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      render: bash
+    validations:
+      required: true
