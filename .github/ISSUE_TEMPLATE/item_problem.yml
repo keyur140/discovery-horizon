@@ -1,0 +1,36 @@
+# Discovery Horizon. Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Conducted independently; not an official Brunel University London project.
+name: Benchmark item problem
+description: Report an item that may be factually wrong, ambiguous, or give its answer away.
+title: "[item] "
+labels: ["benchmark-item"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Reports are coded under benchmark/AUDIT_RULE_v1.md. The plan is preregistered (DOI 10.17605/OSF.IO/AEVJ8), so changes are applied only as documented deviations. Please do not paste model outputs on locked items.
+  - type: input
+    id: item
+    attributes:
+      label: Item id
+      placeholder: PHY-1900-ENERGY-QUANTA
+    validations:
+      required: true
+  - type: dropdown
+    id: code
+    attributes:
+      label: Problem type (audit rule v1)
+      options:
+        - factual_error
+        - near_giveaway
+        - ambiguous_wording
+        - era_echo
+        - length_style
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What is wrong, with a source
+    validations:
+      required: true

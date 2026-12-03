@@ -1,0 +1,39 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Conducted independently; not an official Brunel University London project.
+# CPU-only checks. No model is downloaded and no locked item is scored.
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pandas scipy statsmodels pyyaml matplotlib jsonschema pytest
+      - name: Lock matches the frozen files
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          L = json.load(open("prereg/lock.json"))
+          m = {"items_sha256": "benchmark/items.jsonl", "study_config_sha256": "config/study.yaml",
+               "models_config_sha256": "config/models.yaml", "split_sha256": "benchmark/split.json",
+               "preregistration_sha256": "prereg/PREREGISTRATION.md",
+               "pinned_revisions_sha256": "prereg/pinned_revisions.json"}
+          bad = [k for k, p in m.items() if L[k] != hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()]
+          assert not bad, bad
+          print("lock.json matches")
+          PY
+      - name: Item leak and quality checks
+        run: PYTHONPATH=src python -m dh check-items > /dev/null
+      - name: Preregistration matches code and data
+        run: PYTHONPATH=src python scripts/audit_prereg.py
+      - name: Tests
+        run: PYTHONPATH=src python -m pytest -q tests
