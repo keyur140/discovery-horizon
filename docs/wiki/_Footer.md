@@ -1,1 +1,1 @@
-KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X) · Conducted independently; not an official Brunel University London project. · Code MIT, benchmark and text CC BY 4.0 · Preregistered: [osf.io/aevj8](https://osf.io/aevj8/)
+KP26 Research Lab · KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X) · Conducted independently; not an official Brunel University London project. · Code MIT, benchmark and text CC BY 4.0 · Preregistered: [osf.io/aevj8](https://osf.io/aevj8/)

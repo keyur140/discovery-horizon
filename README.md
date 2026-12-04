@@ -1,5 +1,7 @@
 # The Discovery Horizon
 
+**A KP26 Research Lab project**
+
 **How many years ahead can a time-frozen language model see?**
 
 [![Preregistration](https://img.shields.io/badge/OSF-preregistered%20aevj8-success)](https://osf.io/aevj8/)
@@ -33,9 +35,10 @@ hash lock, the item screen, the exploratory pilot and every log.
 
 ## Author
 
-**KEYUR SHAILESHKUMAR PATEL** · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
+**KEYUR SHAILESHKUMAR PATEL**, KP26 Research Lab (independent) · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) Independent researcher.
 *Conducted independently; not an official Brunel University London project.*
+*KP26 Research Lab is the author's personal research name. It is not a registered company.*
 
 **AI-use statement.** This project was built with help from Claude (Anthropic), an AI assistant, used through Claude Code. Claude wrote most of the code, drafted the benchmark questions, the preregistration and the documentation, and ran the checks and tests. KEYUR SHAILESHKUMAR PATEL made every research decision (marked as the author's decision in the preregistration), approved the automated audit of the questions (D41; the author did not read the items one by one), and takes full responsibility for the work. Claude is a tool, not an author.
 
@@ -231,4 +234,10 @@ GitHub's "Cite this repository" button reads `CITATION.cff`.
 ## Licenses
 
 Code (`src/`, `scripts/`, `tests/`): MIT. Benchmark items and documentation: CC BY 4.0.
+
+The code stays under MIT. Every frozen file carries an MIT licence header, and those files are hashed in
+`prereg/lock.json`, which the OSF registration points to. Changing the licence header would change
+the hashes and break the lock, so Discovery Horizon is not moved to the AGPL-3.0 plus commercial licence
+used by some other KP26 Research Lab projects. MIT already allows any use, commercial use included,
+so no separate commercial licence is offered.
 Models are used under their own licenses and are not redistributed here.
