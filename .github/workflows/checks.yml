@@ -35,5 +35,7 @@ jobs:
         run: PYTHONPATH=src python -m dh check-items > /dev/null
       - name: Preregistration matches code and data
         run: PYTHONPATH=src python scripts/audit_prereg.py
+      - name: REPRODUCE.md matches the package
+        run: PYTHONPATH=src python scripts/make_reproduce.py --check
       - name: Tests
         run: PYTHONPATH=src python -m pytest -q tests
