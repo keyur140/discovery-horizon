@@ -1,0 +1,34 @@
+{
+  "title": "The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries",
+  "upload_type": "software",
+  "description": "The Discovery Horizon benchmark (1,012 discovery puzzles, 1880 to 1969; 806 locked), code, preregistration, frozen hash lock and exploratory pilot for a preregistered study of how many years ahead time-frozen language models can pick the next real scientific discovery (the horizon H50). Licence: code MIT; documents and data outputs CC BY 4.0 where stated in the repository. A KP26 Research Lab project. KP26 Research Lab is the author's personal research name (independent; not a registered company). Conducted independently; not an official Brunel University London project. Use of AI assistance: an AI assistant (Claude, by Anthropic) helped write and test the code and draft documents under the author's direction; the research ideas, design and every key decision are the author's, who takes full responsibility for the work.",
+  "creators": [
+    {
+      "name": "PATEL, KEYUR SHAILESHKUMAR",
+      "orcid": "0009-0008-5261-043X",
+      "affiliation": "KP26 Research Lab (independent); MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "time-frozen language models",
+    "scientific discovery",
+    "forecasting",
+    "benchmark",
+    "preregistration",
+    "open science"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.17605/OSF.IO/AEVJ8",
+      "relation": "isDocumentedBy",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/keyur140/discovery-horizon",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "access_right": "open"
+}
