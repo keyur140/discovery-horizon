@@ -231,6 +231,8 @@ PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many ye
 
 GitHub's "Cite this repository" button reads `CITATION.cff`.
 
+To reproduce or verify the work, see [REPRODUCE.md](REPRODUCE.md): exact commands, the frozen hashes, seeds, and every model with its pinned revision. Third-party licences are in [NOTICE.md](NOTICE.md).
+
 ## Licenses
 
 Code (`src/`, `scripts/`, `tests/`): MIT. Benchmark items and documentation: CC BY 4.0.

@@ -20,3 +20,5 @@ python -m dh analyze runs/pilot-all        # re-creates the pilot report (same e
 Confirmatory run (GPU; refuses to start unless `prereg/lock.json` matches):
 `python -m dh run --run-id study1`, then `python -m dh verify runs/study1`. Free Kaggle
 GPUs (2x T4) run every model; about 75 GPU-hours in all (`docs/FEASIBILITY.md`).
+
+The full list of hashes, frozen seeds and pinned model revisions is in [REPRODUCE.md](https://github.com/keyur140/discovery-horizon/blob/main/REPRODUCE.md), which is generated from the package and checked by CI.
