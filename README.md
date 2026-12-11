@@ -13,6 +13,9 @@
 [![Code license](https://img.shields.io/badge/code-MIT-yellow)](LICENSE)
 [![Data license](https://img.shields.io/badge/benchmark%20%26%20docs-CC%20BY%204.0-orange)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39)](https://orcid.org/0009-0008-5261-043X)
+[![Zenodo DOI](https://zenodo.org/badge/1474816433.svg)](https://zenodo.org/badge/latestdoi/1474816433)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/keyur140/discovery-horizon/badge)](https://scorecard.dev/viewer/?uri=github.com/keyur140/discovery-horizon)
+[![checks](https://github.com/keyur140/discovery-horizon/actions/workflows/checks.yml/badge.svg)](https://github.com/keyur140/discovery-horizon/actions/workflows/checks.yml)
 
 Language models trained only on text written before a fixed date now exist for
 several dates (1875, 1899, 1913, 1930, and every year from 1900 to 1958). This
