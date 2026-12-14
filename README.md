@@ -223,7 +223,7 @@ full run is estimated at about 75 GPU-hours.
 
 ## How to cite
 
-PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries* (Version 0.6.0) [Software and benchmark]. https://github.com/keyur140/discovery-horizon. ORCID: https://orcid.org/0009-0008-5261-043X. OSF preregistration: https://doi.org/10.17605/OSF.IO/AEVJ8.
+PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many years ahead time-frozen language models anticipate scientific discoveries* (Version 0.6.0) [Software and benchmark]. https://github.com/keyur140/discovery-horizon. ORCID: https://orcid.org/0009-0008-5261-043X. Software archive (Zenodo): https://doi.org/10.5281/zenodo.25073936. OSF preregistration: https://doi.org/10.17605/OSF.IO/AEVJ8.
 
 ```bibtex
 @software{patel2026discoveryhorizon,
@@ -232,8 +232,8 @@ PATEL, KEYUR SHAILESHKUMAR (2026). *The Discovery Horizon: measuring how many ye
   year    = {2026},
   version = {0.6.0},
   url     = {https://github.com/keyur140/discovery-horizon},
-  doi     = {10.17605/OSF.IO/AEVJ8},
-  note    = {ORCID https://orcid.org/0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.}
+  doi     = {10.5281/zenodo.25073936},
+  note    = {Preregistration: https://doi.org/10.17605/OSF.IO/AEVJ8. ORCID https://orcid.org/0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.}
 }
 ```
 

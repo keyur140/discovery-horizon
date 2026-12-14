@@ -14,5 +14,8 @@ notes: "A KP26 Research Lab project. KP26 Research Lab is the author's personal 
 repository-code: "https://github.com/keyur140/discovery-horizon"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.25073936"
+    description: "Zenodo archive of release v0.6.0 (code and benchmark)"
+  - type: doi
     value: "10.17605/OSF.IO/AEVJ8"
     description: "OSF preregistration of Study 1 (https://osf.io/aevj8/)"
