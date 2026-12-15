@@ -1,0 +1,240 @@
+{
+ "run_id": "study1",
+ "started": "2026-12-15T01:15Z",
+ "updated": "15 Dec 2026, 01:20 UTC",
+ "jobs": [
+  {
+   "job": "g1-talkie1930",
+   "label": "talkie-1930 (13B)",
+   "models": [
+    "talkie-1930-13b-base"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "2\u00d7 T4 GPU"
+  },
+  {
+   "job": "g2-tw-base",
+   "label": "TypewriterLM-1913 base (7B)",
+   "models": [
+    "typewriter-1913-7b-base"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "2\u00d7 T4 GPU"
+  },
+  {
+   "job": "g3-tw-sft",
+   "label": "TypewriterLM-1913 SFT (7B)",
+   "models": [
+    "typewriter-1913-7b-sft"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "2\u00d7 T4 GPU"
+  },
+  {
+   "job": "g4-controls",
+   "label": "Modern controls (7B, 13B)",
+   "models": [
+    "olmo2-7b-modern",
+    "qwen2.5-7b-modern",
+    "talkie-web-13b-base"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "2\u00d7 T4 GPU"
+  },
+  {
+   "job": "g5-small",
+   "label": "TimeCapsule + Mr. Chatterbox",
+   "models": [
+    "timecapsule-1875-1.2b",
+    "chatterbox-1899-345m",
+    "chatterbox-1899-500m",
+    "chatterbox-1899-1.2b",
+    "chatterbox-1899-2.7b"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "2\u00d7 T4 GPU"
+  },
+  {
+   "job": "c01-storieslm-1900",
+   "label": "StoriesLM 1900\u20131904",
+   "models": [
+    "storieslm-1900",
+    "storieslm-1901",
+    "storieslm-1902",
+    "storieslm-1903",
+    "storieslm-1904"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "CPU"
+  },
+  {
+   "job": "c02-storieslm-1905",
+   "label": "StoriesLM 1905\u20131909",
+   "models": [
+    "storieslm-1905",
+    "storieslm-1906",
+    "storieslm-1907",
+    "storieslm-1908",
+    "storieslm-1909"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "CPU"
+  },
+  {
+   "job": "c03-storieslm-1910",
+   "label": "StoriesLM 1910\u20131914",
+   "models": [
+    "storieslm-1910",
+    "storieslm-1911",
+    "storieslm-1912",
+    "storieslm-1913",
+    "storieslm-1914"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "CPU"
+  },
+  {
+   "job": "c04-storieslm-1915",
+   "label": "StoriesLM 1915\u20131919",
+   "models": [
+    "storieslm-1915",
+    "storieslm-1916",
+    "storieslm-1917",
+    "storieslm-1918",
+    "storieslm-1919"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "CPU"
+  },
+  {
+   "job": "c05-storieslm-1920",
+   "label": "StoriesLM 1920\u20131924",
+   "models": [
+    "storieslm-1920",
+    "storieslm-1921",
+    "storieslm-1922",
+    "storieslm-1923",
+    "storieslm-1924"
+   ],
+   "models_done": [],
+   "state": "Running",
+   "hw": "CPU"
+  },
+  {
+   "job": "c06-storieslm-1925",
+   "label": "StoriesLM 1925\u20131929",
+   "models": [
+    "storieslm-1925",
+    "storieslm-1926",
+    "storieslm-1927",
+    "storieslm-1928",
+    "storieslm-1929"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c07-storieslm-1930",
+   "label": "StoriesLM 1930\u20131934",
+   "models": [
+    "storieslm-1930",
+    "storieslm-1931",
+    "storieslm-1932",
+    "storieslm-1933",
+    "storieslm-1934"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c08-storieslm-1935",
+   "label": "StoriesLM 1935\u20131939",
+   "models": [
+    "storieslm-1935",
+    "storieslm-1936",
+    "storieslm-1937",
+    "storieslm-1938",
+    "storieslm-1939"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c09-storieslm-1940",
+   "label": "StoriesLM 1940\u20131944",
+   "models": [
+    "storieslm-1940",
+    "storieslm-1941",
+    "storieslm-1942",
+    "storieslm-1943",
+    "storieslm-1944"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c10-storieslm-1945",
+   "label": "StoriesLM 1945\u20131949",
+   "models": [
+    "storieslm-1945",
+    "storieslm-1946",
+    "storieslm-1947",
+    "storieslm-1948",
+    "storieslm-1949"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c11-storieslm-1950",
+   "label": "StoriesLM 1950\u20131954",
+   "models": [
+    "storieslm-1950",
+    "storieslm-1951",
+    "storieslm-1952",
+    "storieslm-1953",
+    "storieslm-1954"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "c12-storieslm-1955",
+   "label": "StoriesLM 1955\u20131958",
+   "models": [
+    "storieslm-1955",
+    "storieslm-1956",
+    "storieslm-1957",
+    "storieslm-1958"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "CPU"
+  },
+  {
+   "job": "z-finish",
+   "label": "Blind judges + analysis",
+   "models": [
+    "finish"
+   ],
+   "models_done": [],
+   "state": "Queued",
+   "hw": "2\u00d7 T4 GPU"
+  }
+ ]
+}
