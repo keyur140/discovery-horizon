@@ -19,6 +19,8 @@ JOB = "@@JOB@@"                 # kernel slug suffix
 GROUP = @@GROUP@@               # model ids, in order
 TALKIE_CHECK = @@TALKIE@@       # run scripts/check_talkie_repack.py first (prereg 5.3)
 FINISH = @@FINISH@@             # judges + analysis on the merged run (no model scoring)
+TOOLS = @@TOOLS@@               # helper scripts added after the freeze (not locked), written into scripts/
+TALKIE_PKG = "git+https://github.com/talkie-lm/talkie@35317ba3a84861a84c84065bd73faf88ad19329c"
 RUN = "study1"
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 PINS = "transformers==5.20.2 accelerate==1.15.0"   # same GPU stack as the pilot (pilot-all/environment.json)
@@ -28,11 +30,21 @@ T0 = time.time()
 
 
 def sh(cmd, timeout=None):
+    """Run a shell command; at the time budget stop its whole process group (SIGINT, then
+    SIGKILL after 60 s) so nothing still writes while the output is packed."""
+    import signal
     print(">>", cmd, flush=True)
+    p = subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], start_new_session=True)
     try:
-        return subprocess.run(["bash", "-o", "pipefail", "-c", cmd], timeout=timeout).returncode
+        return p.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         print("!! time budget reached, stopping cleanly; the next session resumes", flush=True)
+        os.killpg(p.pid, signal.SIGINT)
+        try:
+            p.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
         return "timeout"
 
 
@@ -58,10 +70,11 @@ zip_sha_published = open(shafile[0]).read().split()[0] if shafile else None
 assert zip_sha is None or zip_sha_published is None or zip_sha == zip_sha_published, (zip_sha, zip_sha_published)
 
 # 2. Resume: earlier output of this job (or, for `finish`, the merged run) is restored
-prev = sorted(glob.glob(f"/kaggle/input/**/runs/{RUN}/run.json", recursive=True))
+# (run.json is written only when a `dh run` call finishes, so look for the raw/ folder)
+prev = sorted(glob.glob(f"/kaggle/input/**/runs/{RUN}/raw", recursive=True))
 if prev and not os.path.exists(f"runs/{RUN}"):
     shutil.copytree(os.path.dirname(prev[-1]), f"runs/{RUN}")
-    print("restored", os.path.dirname(prev[-1]), flush=True)
+    print("restored", os.path.dirname(prev[-1]), sorted(os.listdir(prev[-1])), flush=True)
 for d in glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)[:1]:
     shutil.copytree(d, f"runs/{RUN}_sessions", dirs_exist_ok=True)
 os.makedirs(f"runs/{RUN}_sessions", exist_ok=True)
@@ -84,11 +97,23 @@ session = {"job": JOB, "group": GROUP, "finish": FINISH, "started_utc": time.str
            "lock": lock, "pins": PINS, "models": {}}
 log = f"runs/{RUN}_sessions/{JOB}_console.log"
 
+session["tools_sha256"] = {}
+for rel, text in TOOLS.items():
+    open(rel, "w").write(text)
+    session["tools_sha256"][rel] = hashlib.sha256(text.encode()).hexdigest()
+
 if TALKIE_CHECK and not os.path.exists(f"runs/{RUN}_sessions/talkie_repack_check.json"):
-    sh("pip install -q git+https://github.com/talkie-lm/talkie")
+    # Two-GPU version of the registered check (docs/DEVIATIONS.md, 15 Dec 2026): needs ~60 GB of disk.
+    cands = [d for d in ("/kaggle/tmp", "/tmp", "/root", "/kaggle/working") if os.path.isdir(d)]
+    big = max(cands, key=lambda d: shutil.disk_usage(d).free)
+    session["big_dir"] = {"path": big, "free_gb": round(shutil.disk_usage(big).free / 1e9, 1)}
+    print("disk for the check:", session["big_dir"], flush=True)
+    sh(f"pip install -q {TALKIE_PKG} 2>&1 | tail -3")
+    os.environ["DH_BIG_DIR"] = os.path.join(big, "dh_big")
     for w in ("1930", "web"):
-        rc = sh(f"python scripts/check_talkie_repack.py {w} 2>&1 | tee -a {log}", timeout=max(60, left()))
-        shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True)
+        rc = sh(f"python scripts/check_talkie_repack_2gpu.py {w} 2>&1 | tee -a {log}", timeout=max(60, left()))
+        session.setdefault("talkie_check_rc", {})[w] = rc
+        shutil.rmtree(os.environ["DH_BIG_DIR"], ignore_errors=True)
     if os.path.exists("prereg/talkie_repack_check.json"):
         shutil.copy("prereg/talkie_repack_check.json", f"runs/{RUN}_sessions/talkie_repack_check.json")
         os.remove("prereg/talkie_repack_check.json")   # keep the frozen tree unchanged

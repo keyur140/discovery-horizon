@@ -188,8 +188,11 @@ def page(out):
 
     # --- progress ---
     jobs = status.get("jobs", [])
-    n_models = sum(len([m for m in j.get("models", []) if m != "finish"]) for j in jobs) or 70
-    done = sum(sum(1 for m in j.get("models", []) if m in j.get("models_done", []) and m != "finish") for j in jobs)
+    STEPS = ("finish", "repack-check")
+    n_models = sum(len([m for m in j.get("models", []) if m not in STEPS]) for j in jobs) or 70
+    done = sum(sum(1 for m in j.get("models", []) if m in j.get("models_done", []) and m not in STEPS) for j in jobs)
+    rows_done = sum(sum((j.get("rows") or {}).values()) for j in jobs)
+    rows_exp = sum(sum((j.get("rows_expected") or {}).values()) for j in jobs)
     # The 12 StoriesLM CPU jobs are shown as one card, so the page stays short on a phone.
     cpu = [j for j in jobs if j.get("hw") == "CPU"]
     if cpu:
@@ -198,22 +201,27 @@ def page(out):
         if st == "Queued" and any(j.get("state") == "Done" for j in cpu):
             st = "Running"
         merged = {"label": "StoriesLM year ladder 1900–1958", "hw": f"CPU, {len(cpu)} parallel jobs", "state": st,
-                  "models": sum((j["models"] for j in cpu), []), "models_done": sum((j.get("models_done", []) for j in cpu), [])}
+                  "models": sum((j["models"] for j in cpu), []), "models_done": sum((j.get("models_done", []) for j in cpu), []),
+                  "rows": {k: v for j in cpu for k, v in (j.get("rows") or {}).items()},
+                  "rows_expected": {k: v for j in cpu for k, v in (j.get("rows_expected") or {}).items()}}
         jobs = [j for j in jobs if j.get("hw") != "CPU"]
         jobs.insert(len(jobs) - 1 if jobs and jobs[-1]["models"] == ["finish"] else len(jobs), merged)
-    pct = 100 * done / n_models if n_models else 0
+    pct = 100 * rows_done / rows_exp if rows_exp else 100 * done / max(n_models, 1)
     phase = "Results published" if res else ("Confirmatory run in progress" if status.get("started") else "Frozen, run not started")
     job_rows = []
     for j in jobs:
         md = len(j.get("models_done", []))
         tot = len(j.get("models", [])) or 1
+        rd, rx = sum((j.get("rows") or {}).values()), sum((j.get("rows_expected") or {}).values())
+        frac = rd / rx if rx else md / tot
         state = j.get("state", "Queued")
         job_rows.append(
             f'<div class="job"><div class="jobhead"><span class="jobname">{E(j["label"])}</span>'
             f'<span class="chip {CHIP.get(state, "sealed")}">{E(state)}</span></div>'
-            f'<div class="bar"><span style="width:{100*md/tot:.0f}%"></span></div>'
-            + (f'<div class="jobmeta">{md} of {tot} models · {E(j.get("hw", ""))}</div></div>' if j["models"] != ["finish"]
-             else f'<div class="jobmeta">after all models · {E(j.get("hw", ""))}</div></div>'))
+            f'<div class="bar"><span style="width:{100*frac:.0f}%"></span></div>'
+            + (f'<div class="jobmeta">{md} of {tot} models · {rd:,} of {rx:,} answers · {E(j.get("hw", ""))}</div></div>'
+               if j["models"] not in (["finish"], ["repack-check"])
+               else f'<div class="jobmeta">{"after all models" if j["models"] == ["finish"] else "before talkie writes any text"} · {E(j.get("hw", ""))}</div></div>'))
 
     # --- ledger ---
     rows = []
@@ -318,7 +326,7 @@ footer{{font-size:13px;color:var(--mute);padding:24px 0 40px}}
 <main class="wrap">
 <section class="card status"><h2>Live run progress <small>updated {E(status.get('updated', built))}</small></h2>
 <div class="big"><span class="pct">{pct:.0f}%</span><div style="flex:1;min-width:200px"><div class="bar"><span style="width:{pct:.1f}%"></span></div>
-<div class="jobmeta">{done} of {n_models} models scored on the 806 locked questions · free Kaggle GPUs and CPUs · resumes after every 12-hour session</div></div></div>
+<div class="jobmeta">{rows_done:,} of {rows_exp:,} answers saved · {done} of {n_models} models complete on the 806 locked questions · free Kaggle GPUs and CPUs · resumes after every 12-hour session</div></div></div>
 <div class="jobs">{''.join(job_rows)}</div>{results_link}</section>
 
 <section class="card"><h2>The idea in one minute</h2><div class="explain">
