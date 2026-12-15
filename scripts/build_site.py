@@ -159,6 +159,69 @@ def verdicts(res):
     return v
 
 
+FIELD_NAME = {"physics": "Physics", "chemistry": "Chemistry", "medicine_biology": "Medicine & biology",
+              "invention_engineering": "Inventions & engineering"}
+FIELD_COL = {"physics": "#0072B2", "chemistry": "#6C5CE7", "medicine_biology": "#a8527f", "invention_engineering": "#00897b"}
+
+
+def benchmark_section():
+    """Facts about the benchmark, all computed here from the data files (stdlib only)."""
+    from collections import Counter
+    items = [json.loads(l) for l in (ROOT / "benchmark" / "items.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    split = json.loads((ROOT / "benchmark" / "split.json").read_text())
+    practice = set(split["practice_ids"])
+    locked = [i for i in items if i["id"] not in practice]
+    cues = json.loads((ROOT / "benchmark" / "cue_baselines.json").read_text())
+    n_probes = sum(1 for l in (ROOT / "benchmark" / "temporal_probes.jsonl").read_text().splitlines() if l.strip())
+    n_lex = sum(1 for l in (ROOT / "benchmark" / "anachronism_lexicon.csv").read_text().splitlines()[1:] if l.strip())
+    rounds = len(list((ROOT / "benchmark").glob("screen_round*_items.jsonl"))) + 1
+    audit = (ROOT / "benchmark" / "audit_log.csv").read_text().splitlines()[1:]
+    best_guesser = max(v["accuracy"] for v in cues["baselines"].values())
+    fields = Counter(i["field"] for i in items)
+    decades = Counter(i["discovery_year"] // 10 * 10 for i in items)
+    years = [i["discovery_year"] for i in items]
+
+    def role(it, cut):
+        if it["discovery_year"] <= cut:
+            return "hindsight"
+        return "foresight" if it["context_year"] <= cut else "excluded"
+    cuts = [("TimeCapsule", 1875), ("Mr. Chatterbox", 1899), ("TypewriterLM", 1913), ("talkie", 1930)]
+    fore = [(n, c, sum(1 for it in locked if role(it, c) == "foresight")) for n, c in cuts]
+
+    tiles = [(f"{len(items):,}", "questions about real discoveries"), (f"{len(locked)}", "locked for the confirmatory test"),
+             (f"{len(items) - len(locked)}", "practice questions (pilot only)"), (f"{min(years)}–{max(years)}", "years of the discoveries"),
+             ("4", "options each, one really happened"), (f"{rounds}", "screening rounds with modern models"),
+             (f"{n_probes}", "dated leak probes"), (f"{n_lex}", "anachronism words banned from puzzles"),
+             (f"{best_guesser*100:.1f}%", "best text-only guesser (chance 25%)"), (f"{len(audit)}", "questions in the audit sample")]
+    tile_html = "".join(f'<div class="tile"><b>{E(a)}</b><span>{E(b)}</span></div>' for a, b in tiles)
+    mx = max(fields.values())
+    fbars = "".join(f'<div class="hb"><span class="hl">{E(FIELD_NAME.get(f, f))}</span><span class="ht"><i style="width:{100*n/mx:.0f}%;background:{FIELD_COL.get(f, "#6C5CE7")}"></i></span><span class="hn">{n}</span></div>'
+                    for f, n in fields.most_common())
+    mx = max(decades.values())
+    dbars = "".join(f'<div class="vb"><i style="height:{100*n/mx:.0f}%"></i><span>{n}</span><em>{d}s</em></div>' for d, n in sorted(decades.items()))
+    mxf = max(n for _, _, n in fore)
+    fore_html = "".join(f'<div class="hb"><span class="hl">{E(n)} ({c})</span><span class="ht"><i style="width:{100*k/mxf:.0f}%;background:#6C5CE7"></i></span><span class="hn">{k}</span></div>' for n, c, k in fore)
+    ex = next((i for i in items if i["id"] in practice and i["field"] == "physics"), None) or next(i for i in items if i["id"] in practice)
+    import random
+    opts = [ex["options"]["correct"]] + ex["options"]["distractors"]
+    random.Random(ex["id"]).shuffle(opts)
+    letters = "ABCD"
+    right = letters[opts.index(ex["options"]["correct"])]
+    ex_html = (f'<div class="example"><div class="exhead">Example (a practice question, never scored) · {E(FIELD_NAME.get(ex["field"], ex["field"]))} · '
+               f'puzzle as known in {ex["context_year"]}</div><p>{E(ex["puzzle"])}</p><p><b>{E(ex["question"])}</b></p><ol type="A">'
+               + "".join(f"<li>{E(o)}</li>" for o in opts)
+               + f'</ol><details><summary>Show what really happened</summary><p><b>{right}.</b> {E(ex["answer_statement"])} '
+                 f'<a href="{E(ex.get("source", ""))}">source</a></p></details></div>')
+    return f"""<section class="card"><h2>The benchmark <small>every number computed from the data files</small></h2>
+<p>Each question describes a real scientific puzzle as it stood just before it was solved, written in the language of its time, with no hint of the answer. A frozen model must pick the step that really came next.</p>
+<div class="tiles">{tile_html}</div>
+<div class="two"><div><h3>By field</h3>{fbars}</div><div><h3>Foresight questions per model (locked)</h3>{fore_html}
+<p class="jobmeta">Questions whose discovery came after the model's cutoff, with a puzzle using only facts known by then.</p></div></div>
+<h3>By decade of the discovery</h3><div class="vbars">{dbars}</div>
+{ex_html}
+<p><a class="btn" href="{REPO}/blob/main/benchmark/items.jsonl">All {len(items):,} questions</a><a class="btn alt" href="{REPO}/blob/main/benchmark/DATACARD.md">Data card</a><a class="btn pink" href="{REPO}/blob/main/benchmark/AUTHORING.md">How they were written</a><a class="btn alt" href="{REPO}/blob/main/docs/PREREG_AUDIT.md">Audit (96/96)</a></p></section>"""
+
+
 MODELS = [  # (name, cutoff, size, role) for the ladder graphic; mirrors config/models.yaml
     ("TimeCapsule London", "1875", "1.2B", "ladder"),
     ("Mr. Chatterbox ×4", "1899", "0.35–2.7B", "size ladder (H3c)"),
@@ -313,6 +376,17 @@ pre{{overflow-x:auto;white-space:pre-wrap;word-break:break-all;background:var(--
 td:first-child{{white-space:nowrap;color:var(--mute);text-transform:capitalize}}code{{word-break:break-all;font-size:12px}}
 .btn{{display:inline-block;background:var(--violet);color:#fff;padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:600;margin:4px 6px 4px 0}}
 .btn.alt{{background:var(--blue)}}.btn.pink{{background:#a8527f}}
+.tiles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 18px}}
+.tile{{border-radius:14px;padding:12px;background:linear-gradient(135deg,rgba(0,114,178,.10),rgba(108,92,231,.12),rgba(204,121,167,.12));border:1px solid var(--line)}}
+.tile b{{display:block;font-size:26px;line-height:1.1;color:var(--violet)}}.tile span{{font-size:13px;color:var(--mute)}}
+.two{{display:grid;grid-template-columns:1fr 1fr;gap:20px}}h3{{font-size:17px;margin:14px 0 8px}}
+.hb{{display:grid;grid-template-columns:42% 1fr 42px;gap:8px;align-items:center;font-size:14px;margin:5px 0}}.ht{{background:var(--line);border-radius:99px;height:12px;overflow:hidden}}
+.ht i{{display:block;height:100%;border-radius:99px}}.hn{{text-align:right;font-weight:700}}
+.vbars{{display:flex;gap:6px;align-items:flex-end;height:150px;padding-top:18px}}.vb{{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}}
+.vb i{{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#CC79A7,#6C5CE7,#0072B2)}}.vb span{{font-size:11px;font-weight:700}}.vb em{{font-size:11px;color:var(--mute);font-style:normal}}
+.example{{border:2px dashed var(--violet);border-radius:14px;padding:14px;margin:16px 0}}.exhead{{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}}
+.example ol{{padding-left:22px}}.example li{{margin:6px 0}}details summary{{cursor:pointer;font-weight:700;color:var(--violet)}}
+@media (max-width:560px){{.two{{grid-template-columns:1fr}}}}
 footer{{font-size:13px;color:var(--mute);padding:24px 0 40px}}
 @media (max-width:560px){{.hyp{{grid-template-columns:1fr}}.hres{{grid-column:1}}ul.ladder li{{grid-template-columns:1fr 1fr}}}}
 </style></head><body>
@@ -334,6 +408,8 @@ footer{{font-size:13px;color:var(--mute);padding:24px 0 40px}}
 <div><h3>2 · Ask</h3><p>Show each model a real scientific puzzle as it stood before the answer was found, with four possible next steps. Only one really happened.</p></div>
 <div><h3>3 · Measure</h3><p>Count how often it picks the real discovery, and how fast that fades with the years to the discovery: its <b>discovery horizon</b>.</p></div>
 </div></section>
+
+{benchmark_section()}
 
 <section class="card"><h2>Hypothesis ledger <small>written and registered before any locked question was scored</small></h2>
 <p>Every prediction below was fixed in the <a href="{OSF}">OSF preregistration</a> on 28 Nov 2026. The result column stays <b>sealed</b> until the confirmatory run ends, then fills in automatically from the analysis file by the registered rules.</p>
