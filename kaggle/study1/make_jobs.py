@@ -22,7 +22,8 @@ S = [f"storieslm-{y}" for y in YEARS]
 
 # GPU jobs (Kaggle 2x T4, bfloat16 per D28). Order inside a job = scoring order.
 GPU = {
-    "g1-talkie1930": dict(group=["talkie-1930-13b-base"], talkie=True),
+    "g0-repack": dict(group=[], talkie=True),   # talkie repack check only (prereg 5.3), two-GPU version
+    "g1-talkie1930": dict(group=["talkie-1930-13b-base"]),
     "g2-tw-base": dict(group=["typewriter-1913-7b-base"]),
     "g3-tw-sft": dict(group=["typewriter-1913-7b-sft"]),
     "g4-controls": dict(group=["olmo2-7b-modern", "qwen2.5-7b-modern", "talkie-web-13b-base"]),
@@ -32,6 +33,8 @@ GPU = {
 # CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot, 5 years per job
 CPU = {f"c{i+1:02d}-storieslm-{YEARS[i*5]}": dict(group=S[i * 5:i * 5 + 5]) for i in range((len(S) + 4) // 5)}
 FINISH = {"z-finish": dict(group=[], finish=True)}
+# Scripts written after the freeze that a job needs (embedded in the job, hash recorded per session)
+TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"]}
 JOBS = {**{k: {**v, "gpu": True} for k, v in GPU.items()},
         **{k: {**v, "gpu": False} for k, v in CPU.items()},
         **{k: {**v, "gpu": True} for k, v in FINISH.items()}}
@@ -44,7 +47,8 @@ def write(out, job, resume=False, extra_sources=()):
     d.mkdir(parents=True, exist_ok=True)
     code = (HERE / "job_template.py").read_text()
     code = (code.replace("@@JOB@@", job).replace("@@GROUP@@", json.dumps(spec["group"]))
-            .replace("@@TALKIE@@", str(bool(spec.get("talkie")))).replace("@@FINISH@@", str(bool(spec.get("finish")))))
+            .replace("@@TALKIE@@", str(bool(spec.get("talkie")))).replace("@@FINISH@@", str(bool(spec.get("finish"))))
+            .replace("@@TOOLS@@", repr({rel: (HERE.parents[1] / rel).read_text() for rel in TOOLS.get(job, [])})))
     (d / f"{slug}.py").write_text(code)
     meta = {"id": f"{USER}/{slug}", "title": slug, "code_file": f"{slug}.py", "language": "python",
             "kernel_type": "script", "is_private": True, "enable_gpu": spec["gpu"], "enable_tpu": False,

@@ -6,12 +6,12 @@
 
 **AI-use statement.** This project was built with help from Claude (Anthropic), an AI assistant, used through Claude Code. Claude wrote most of the code, drafted the benchmark questions, the preregistration and the documentation, and ran the checks and tests. KEYUR SHAILESHKUMAR PATEL made every research decision (marked as the author's decision in the preregistration), approved the automated audit of the questions (D41; the author did not read the items one by one), and takes full responsibility for the work. Claude is a tool, not an author.
 
-The preregistration is **not yet registered**, so there are no deviations yet.
-After registration, every change is listed here with the date, what changed, why,
+The preregistration was registered on OSF on 28 Nov 2026 ([aevj8](https://osf.io/aevj8/)).
+Every change after that is listed here with the date, what changed, why,
 and which results it affects. Each run also writes its own deviations into
 `run.json` (for example: a lock mismatch run with `--allow-deviation`, a model
 that failed to load, or a real model without a pinned revision).
 
 | # | Date | What changed | Why | Results affected |
 |---|---|---|---|---|
-| none yet | | | | |
+| 1 | 15 Dec 2026 | The talkie repack check (prereg 5.3) runs as `scripts/check_talkie_repack_2gpu.py` instead of `scripts/check_talkie_repack.py`. It uses the official package's own model code, checkpoint and tokenizer (talkie commit `35317ba`), with the 40 blocks split over the two GPUs and the checkpoint memory-mapped. Greedy decoding is the argmax of the official logits. It also compares every weight tensor of the conversion with the official one (cast to bfloat16) and the first-step logits on each prompt. | The registered script was killed (out of host memory) in the first session of run `study1`. The official package builds the 13B model in float32 on the CPU (about 53 GB) and puts all of it on one GPU (26 GB), and a T4 has 15 GB. Its `generate(temperature=0.0)` also divides the logits by zero, so it is not greedy. A toy-size test showed the split model gives the same tokens as the package's own forward pass. | None of the scored rows. The check only decides whether talkie generation uses the conversion, as registered. talkie-1930's direct condition (scoring, no generation) was completed before the check. Its reasoning-aid conditions (generation) wait for the check. |
