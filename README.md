@@ -8,9 +8,10 @@
 
 **How many years ahead can a time-frozen language model see?**
 
+[![Live ledger](https://img.shields.io/badge/live%20ledger-keyur140.github.io-6C5CE7)](https://keyur140.github.io/discovery-horizon/)
 [![Preregistration](https://img.shields.io/badge/OSF-preregistered%20aevj8-success)](https://osf.io/aevj8/)
 [![DOI](https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2FAEVJ8-blue)](https://doi.org/10.17605/OSF.IO/AEVJ8)
-[![Status](https://img.shields.io/badge/status-frozen%2C%20before%20confirmatory%20run-blue)](prereg/lock.json)
+[![Status](https://img.shields.io/badge/status-confirmatory%20run%20in%20progress-6C5CE7)](prereg/lock.json)
 [![Benchmark](https://img.shields.io/badge/benchmark-1012%20items-00b894)](benchmark/items.jsonl)
 [![Pre-freeze audit](https://img.shields.io/badge/pre--freeze%20audit-96%2F96%20checks-success)](docs/PREREG_AUDIT.md)
 [![Python](https://img.shields.io/badge/python-3.13-257de0)](Dockerfile)

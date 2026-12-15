@@ -1,0 +1,65 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+"""Write one Kaggle kernel folder per job of the confirmatory run `study1`.
+
+    python kaggle/study1/make_jobs.py OUT_DIR [--resume JOB ...]
+
+--resume attaches the job's own earlier output, so the next session continues it.
+Push a folder with:  kaggle kernels push -p OUT_DIR/<job> [--accelerator NvidiaTeslaT4]
+"""
+import json, sys
+from pathlib import Path
+
+USER = "keyurpatel26"
+DATASET = f"{USER}/discovery-horizon-study1"
+HERE = Path(__file__).resolve().parent
+YEARS = list(range(1900, 1959))
+S = [f"storieslm-{y}" for y in YEARS]
+
+# GPU jobs (Kaggle 2x T4, bfloat16 per D28). Order inside a job = scoring order.
+GPU = {
+    "g1-talkie1930": dict(group=["talkie-1930-13b-base"], talkie=True),
+    "g2-tw-base": dict(group=["typewriter-1913-7b-base"]),
+    "g3-tw-sft": dict(group=["typewriter-1913-7b-sft"]),
+    "g4-controls": dict(group=["olmo2-7b-modern", "qwen2.5-7b-modern", "talkie-web-13b-base"]),
+    "g5-small": dict(group=["timecapsule-1875-1.2b", "chatterbox-1899-345m", "chatterbox-1899-500m",
+                            "chatterbox-1899-1.2b", "chatterbox-1899-2.7b"]),
+}
+# CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot, 5 years per job
+CPU = {f"c{i+1:02d}-storieslm-{YEARS[i*5]}": dict(group=S[i * 5:i * 5 + 5]) for i in range((len(S) + 4) // 5)}
+FINISH = {"z-finish": dict(group=[], finish=True)}
+JOBS = {**{k: {**v, "gpu": True} for k, v in GPU.items()},
+        **{k: {**v, "gpu": False} for k, v in CPU.items()},
+        **{k: {**v, "gpu": True} for k, v in FINISH.items()}}
+
+
+def write(out, job, resume=False, extra_sources=()):
+    spec = JOBS[job]
+    slug = f"dh-study1-{job}"
+    d = Path(out) / job
+    d.mkdir(parents=True, exist_ok=True)
+    code = (HERE / "job_template.py").read_text()
+    code = (code.replace("@@JOB@@", job).replace("@@GROUP@@", json.dumps(spec["group"]))
+            .replace("@@TALKIE@@", str(bool(spec.get("talkie")))).replace("@@FINISH@@", str(bool(spec.get("finish")))))
+    (d / f"{slug}.py").write_text(code)
+    meta = {"id": f"{USER}/{slug}", "title": slug, "code_file": f"{slug}.py", "language": "python",
+            "kernel_type": "script", "is_private": True, "enable_gpu": spec["gpu"], "enable_tpu": False,
+            "enable_internet": True, "dataset_sources": [DATASET],
+            "kernel_sources": ([f"{USER}/{slug}"] if resume else []) + list(extra_sources),
+            "competition_sources": [], "model_sources": []}
+    if spec["gpu"]:
+        meta["machine_shape"] = "NvidiaTeslaT4"
+    (d / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
+    return d
+
+
+if __name__ == "__main__":
+    out, args = sys.argv[1], sys.argv[2:]
+    resume = set(args[args.index("--resume") + 1:]) if "--resume" in args else set()
+    for j in JOBS:
+        write(out, j, resume=j in resume)
+    print(f"{len(JOBS)} jobs written to {out}")
