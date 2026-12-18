@@ -1,7 +1,7 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "15 Dec 2026, 15:00 UTC",
+ "updated": "18 Dec 2026, 11:57 UTC",
  "jobs": [
   {
    "job": "g0-repack",
@@ -9,10 +9,12 @@
    "models": [
     "repack-check"
    ],
-   "models_done": [],
+   "models_done": [
+    "repack-check"
+   ],
    "rows": {},
    "rows_expected": {},
-   "state": "Queued",
+   "state": "Done",
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -23,7 +25,7 @@
    ],
    "models_done": [],
    "rows": {
-    "talkie-1930-13b-base": 808
+    "talkie-1930-13b-base": 1108
    },
    "rows_expected": {
     "talkie-1930-13b-base": 1631
@@ -123,13 +125,18 @@
     "storieslm-1903",
     "storieslm-1904"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1900",
+    "storieslm-1901",
+    "storieslm-1902",
+    "storieslm-1903"
+   ],
    "rows": {
-    "storieslm-1900": 780,
-    "storieslm-1901": 0,
-    "storieslm-1902": 0,
-    "storieslm-1903": 0,
-    "storieslm-1904": 0
+    "storieslm-1900": 1064,
+    "storieslm-1901": 1060,
+    "storieslm-1902": 1046,
+    "storieslm-1903": 1034,
+    "storieslm-1904": 270
    },
    "rows_expected": {
     "storieslm-1900": 1064,
@@ -151,13 +158,18 @@
     "storieslm-1908",
     "storieslm-1909"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1905",
+    "storieslm-1906",
+    "storieslm-1907",
+    "storieslm-1908"
+   ],
    "rows": {
-    "storieslm-1905": 913,
-    "storieslm-1906": 0,
-    "storieslm-1907": 0,
-    "storieslm-1908": 0,
-    "storieslm-1909": 0
+    "storieslm-1905": 1032,
+    "storieslm-1906": 1012,
+    "storieslm-1907": 1000,
+    "storieslm-1908": 990,
+    "storieslm-1909": 442
    },
    "rows_expected": {
     "storieslm-1905": 1032,
@@ -179,13 +191,18 @@
     "storieslm-1913",
     "storieslm-1914"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1910",
+    "storieslm-1911",
+    "storieslm-1912",
+    "storieslm-1913"
+   ],
    "rows": {
-    "storieslm-1910": 758,
-    "storieslm-1911": 0,
-    "storieslm-1912": 0,
-    "storieslm-1913": 0,
-    "storieslm-1914": 0
+    "storieslm-1910": 992,
+    "storieslm-1911": 990,
+    "storieslm-1912": 982,
+    "storieslm-1913": 1202,
+    "storieslm-1914": 153
    },
    "rows_expected": {
     "storieslm-1910": 992,
@@ -207,12 +224,16 @@
     "storieslm-1918",
     "storieslm-1919"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1915",
+    "storieslm-1916",
+    "storieslm-1917"
+   ],
    "rows": {
-    "storieslm-1915": 801,
-    "storieslm-1916": 0,
-    "storieslm-1917": 0,
-    "storieslm-1918": 0,
+    "storieslm-1915": 1192,
+    "storieslm-1916": 1184,
+    "storieslm-1917": 1176,
+    "storieslm-1918": 806,
     "storieslm-1919": 0
    },
    "rows_expected": {
@@ -235,12 +256,16 @@
     "storieslm-1923",
     "storieslm-1924"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1920",
+    "storieslm-1921",
+    "storieslm-1922"
+   ],
    "rows": {
-    "storieslm-1920": 1010,
-    "storieslm-1921": 0,
-    "storieslm-1922": 0,
-    "storieslm-1923": 0,
+    "storieslm-1920": 1178,
+    "storieslm-1921": 1162,
+    "storieslm-1922": 1152,
+    "storieslm-1923": 1049,
     "storieslm-1924": 0
    },
    "rows_expected": {
