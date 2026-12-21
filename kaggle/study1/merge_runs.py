@@ -112,7 +112,9 @@ def find_parts(sources):
         side = Path(f"{rd}_sessions")
         ses = sorted((json.loads(f.read_text()) for f in side.glob("*.json") if f.name != "talkie_repack_check.json"),
                      key=lambda s: s["started_utc"])
-        parts.append({"dir": rd, "name": ses[-1]["job"] if ses else f"part{i + 1}", "sessions": ses, "side": side})
+        # a job can score small models next to a large one, in a folder whose name ends in "-side"
+        name = (ses[-1]["job"] if ses else f"part{i + 1}") + ("-side" if rd.parent.parent.name.endswith("-side") else "")
+        parts.append({"dir": rd, "name": name, "sessions": ses})
     # the repack check has no scored rows, so its folder is found by its record
     checks = [Path(f) for s in sources for f in glob.glob(f"{glob.escape(str(s))}/**/talkie_repack_check.json", recursive=True)]
     return parts, checks
@@ -204,7 +206,9 @@ def merge(dest, sources, config=None, partial=False):
                 (d / f).write_bytes((p["dir"] / f).read_bytes())
         for s in p["sessions"]:
             (d / f"session_{s['started_utc'].replace(':', '').replace('-', '')}.json").write_text(json.dumps(s, indent=1))
-            sessions.append({"job": s["job"], "started": s["started_utc"], "ended": s.get("ended_utc"), "models": s["group"]})
+            one = {"job": s["job"], "started": s["started_utc"], "ended": s.get("ended_utc"), "models": s["group"]}
+            if one not in sessions:
+                sessions.append(one)
     for f in checks[:1]:
         (dest / "talkie_repack_check.json").write_bytes(f.read_bytes())
     sessions.sort(key=lambda s: s["started"])

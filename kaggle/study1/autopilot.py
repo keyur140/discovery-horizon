@@ -40,9 +40,9 @@ CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job a
 SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
 STEPS = ("finish", "repack-check")
 LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
-         "g2-tw-base": "TypewriterLM-1913 base (7B)", "g3-tw-sft": "TypewriterLM-1913 SFT (7B)",
-         "g4-controls": "Modern controls (7B, 13B)", "g5-small": "TimeCapsule + Mr. Chatterbox",
-         "z-finish": "Blind judges + analysis"}
+         "g2-tw-base": "TypewriterLM-1913 base (7B)",
+         "g3-tw-sft": "TypewriterLM-1913 SFT (7B), TimeCapsule, Mr. Chatterbox",
+         "g4-controls": "Modern controls (7B, 13B)", "z-finish": "Blind judges + analysis"}
 
 
 # ---------- Kaggle CLI ----------
@@ -118,9 +118,12 @@ def read_output(folder, job):
     return {"rows": rows, "problems": problems, "finished": finished, "sessions": sessions}
 
 
+def scored_by(job):
+    return JOBS[job]["group"] + JOBS[job].get("side", [])
+
+
 def models_of(job):
-    spec = JOBS[job]
-    return spec["group"] or (["repack-check"] if spec.get("talkie") else ["finish"])
+    return scored_by(job) or (["repack-check"] if JOBS[job].get("talkie") else ["finish"])
 
 
 def last_status():
@@ -144,8 +147,8 @@ def cycle(work, go):
         old, models, kind = before.get(job, {}), models_of(job), "gpu" if spec["gpu"] else "cpu"
         entry = {"job": job, "label": LABEL.get(job) or f"StoriesLM {spec['group'][0][-4:]}–{spec['group'][-1][-4:]}",
                  "models": models, "models_done": [m for m in models if m in old.get("models_done", [])],
-                 "rows": {m: old.get("rows", {}).get(m, 0) for m in spec["group"]},
-                 "rows_expected": {m: exp.get(m, 0) for m in spec["group"]},
+                 "rows": {m: old.get("rows", {}).get(m, 0) for m in scored_by(job)},
+                 "rows_expected": {m: exp.get(m, 0) for m in scored_by(job)},
                  "state": "Queued", "retries": old.get("retries", 0), "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
         jobs.append(entry)
         if len(entry["models_done"]) == len(models):
@@ -178,7 +181,7 @@ def cycle(work, go):
             entry["state"] = "Checking"
             continue
         if not lost:
-            entry["rows"] = {m: got["rows"].get(m, 0) for m in spec["group"]}
+            entry["rows"] = {m: got["rows"].get(m, 0) for m in scored_by(job)}
             entry["models_done"] = [m for m in models if m in got["finished"] and entry["rows"].get(m, 0) >= exp.get(m, 0)]
         if len(entry["models_done"]) == len(models):
             entry["state"], entry["retries"] = "Done", 0

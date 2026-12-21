@@ -76,7 +76,7 @@ class FakeKaggle:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    exp = {m: 10 for s in autopilot.JOBS.values() for m in s["group"]}
+    exp = {m: 10 for job in autopilot.JOBS for m in autopilot.scored_by(job)}
     k = FakeKaggle(exp)
     monkeypatch.setattr(autopilot, "kaggle", k)
     monkeypatch.setattr(autopilot, "expected_rows", lambda: exp)
@@ -172,7 +172,7 @@ def test_final_job_starts_when_every_row_is_in(world):
             break
         for job, state in list(world.state.items()):
             if state == "RUNNING":
-                world.finish_session(job, {m: 10 for m in autopilot.JOBS[job]["group"]})
+                world.finish_session(job, {m: 10 for m in autopilot.scored_by(job)})
     jobs = [p[0] for p in world.pushed]
     assert jobs[-1] == "z-finish" and sorted(jobs) == sorted(j for j in autopilot.JOBS if j != "g0-repack")
     meta = json.loads((autopilot.STATUS.parent / "out" / "_jobs" / "z-finish" / "kernel-metadata.json").read_text())

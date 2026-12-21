@@ -13,11 +13,16 @@ refuses to start unless the lock matches, and each job also checks the lock itse
 | Job | Hardware | Models |
 |---|---|---|
 | `g1-talkie1930` | 2× T4 | talkie repack check (prereg 5.3), then talkie-1930 13B |
-| `g2-tw-base`, `g3-tw-sft` | 2× T4 | TypewriterLM-1913 base, SFT |
+| `g2-tw-base` | 2× T4 | TypewriterLM-1913 base |
+| `g3-tw-sft` | 2× T4 | TypewriterLM-1913 SFT and, next to it, TimeCapsule-1875 and Mr. Chatterbox 345M to 2.7B |
 | `g4-controls` | 2× T4 | OLMo-2 7B, Qwen2.5 7B, talkie-web 13B |
-| `g5-small` | 2× T4 | TimeCapsule-1875, Mr. Chatterbox 345M to 2.7B |
 | `c01` … `c12` | CPU | StoriesLM-v2, 5 years per job (1900 to 1958), float32 as in the pilot |
 | `z-finish` | 2× T4 | merged run: blind judges, analysis, report, manifest |
+
+A large model is split over the two GPUs, which take turns, so half of each GPU is idle. The
+job `g3-tw-sft` uses that: the five small models run at the same time in a second copy of the
+package (`discovery-horizon-side`), with the same frozen command and the same settings. This
+saves GPU quota and changes nothing in what is scored.
 
 **Files.** `make_jobs.py` writes one Kaggle kernel per job from `job_template.py`.
 `autopilot.py` runs one cycle: it checks every job, downloads what stopped, counts the saved

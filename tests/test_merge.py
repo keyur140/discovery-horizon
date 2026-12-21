@@ -70,7 +70,7 @@ def test_merged_parts_equal_one_run(split, tmp_path):
     info = json.loads((rd / "MERGE.json").read_text())
     assert info["n_models"] == 4 and not info["not_complete"]
     assert info["n_rows"] == sum(len(w["rows"]) for w in plan(config).values())
-    assert len(json.loads((rd / "run.json").read_text())["sessions"]) == 4   # three job sessions and the final one
+    assert len(json.loads((rd / "run.json").read_text())["sessions"]) == 3   # one per job and the final one
 
 
 @pytest.mark.parametrize("fault, message", [("missing", "rows missing"), ("double", "saved twice"), ("text", "does not match its hash"),
