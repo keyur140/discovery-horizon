@@ -13,28 +13,31 @@ kernel with its own earlier output attached (prereg 3.6: rows already scored are
 never re-scored). The final `finish` job runs the judges, analysis and manifest on the
 merged run. This file is outside the lock: it only calls the frozen `python -m dh run`.
 """
-import glob, hashlib, json, os, shutil, subprocess, sys, time
+import glob, hashlib, json, os, shutil, subprocess, sys, threading, time
 
 JOB = "@@JOB@@"                 # kernel slug suffix
 GROUP = @@GROUP@@               # model ids, in order
+SIDE = @@SIDE@@                 # small models scored at the same time in a second copy of the package
 TALKIE_CHECK = @@TALKIE@@       # run scripts/check_talkie_repack.py first (prereg 5.3)
 FINISH = @@FINISH@@             # judges + analysis on the merged run (no model scoring)
 TOOLS = @@TOOLS@@               # helper scripts added after the freeze (not locked), written into scripts/
+MIN_ROWS = @@MIN_ROWS@@         # rows already saved per model; the session refuses to start with fewer
 TALKIE_PKG = "git+https://github.com/talkie-lm/talkie@35317ba3a84861a84c84065bd73faf88ad19329c"
 RUN = "study1"
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 PINS = "transformers==5.20.2 accelerate==1.15.0"   # same GPU stack as the pilot (pilot-all/environment.json)
-BUDGET_H = 11.3                 # stop cleanly before Kaggle's 12 h limit
+BUDGET_H = @@BUDGET@@                 # stop cleanly before Kaggle's 12 h limit (or the weekly GPU quota)
 W = "/kaggle/working/discovery-horizon"
+FOLDERS = [W, W + "-side"] if SIDE else [W]
 T0 = time.time()
 
 
-def sh(cmd, timeout=None):
+def sh(cmd, timeout=None, cwd=None, env=None):
     """Run a shell command; at the time budget stop its whole process group (SIGINT, then
     SIGKILL after 60 s) so nothing still writes while the output is packed."""
     import signal
     print(">>", cmd, flush=True)
-    p = subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], start_new_session=True)
+    p = subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], start_new_session=True, cwd=cwd, env=env)
     try:
         return p.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -52,6 +55,31 @@ def left():
     return BUDGET_H * 3600 - (time.time() - T0)
 
 
+def raw_files(pattern="*.jsonl"):
+    return sorted(f for w in FOLDERS for f in glob.glob(f"{w}/runs/{RUN}/raw/{pattern}"))
+
+
+def saved_rows():
+    """Saved rows per model: multiple-choice rows plus open answers."""
+    n = {}
+    for f in raw_files("mc_*.jsonl") + raw_files("open_*.jsonl"):
+        m = os.path.basename(f).split("_", 1)[1][:-6]
+        n[m] = n.get(m, 0) + sum(1 for l in open(f, encoding="utf-8") if l.strip())
+    return n
+
+
+def drop_half_line(path):
+    """Remove a last line that was cut off while being written (it is not a saved row)."""
+    data = open(path, "rb").read()
+    body, _, last = data.rstrip(b"\n").rpartition(b"\n")
+    try:
+        json.loads(last or b"{}")
+        return 0
+    except ValueError:
+        open(path, "wb").write(body + (b"\n" if body else b""))
+        return 1
+
+
 # 1. Frozen package from the private dataset (zip of main at the frozen commit, no runs/)
 zips = sorted(glob.glob("/kaggle/input/**/discovery-horizon-study1-*.zip", recursive=True))
 pkg = glob.glob("/kaggle/input/**/discovery-horizon/src/dh/runner.py", recursive=True)
@@ -63,6 +91,8 @@ if not os.path.exists(W):
                         ignore=shutil.ignore_patterns("runs"))
 os.chdir(W)
 os.makedirs("runs", exist_ok=True)
+if SIDE and not os.path.exists(FOLDERS[1]):
+    shutil.copytree(W, FOLDERS[1])
 os.environ["PYTHONPATH"] = W + "/src"
 zip_sha = hashlib.sha256(open(zips[0], "rb").read()).hexdigest() if zips else None
 shafile = glob.glob("/kaggle/input/**/discovery-horizon-study1-*.zip.sha256", recursive=True)
@@ -72,12 +102,21 @@ assert zip_sha is None or zip_sha_published is None or zip_sha == zip_sha_publis
 # 2. Resume: earlier output of this job (or, for `finish`, the merged run) is restored
 # (run.json is written only when a `dh run` call finishes, so look for the raw/ folder)
 prev = sorted(glob.glob(f"/kaggle/input/**/runs/{RUN}/raw", recursive=True))
-if prev and not os.path.exists(f"runs/{RUN}"):
-    shutil.copytree(os.path.dirname(prev[-1]), f"runs/{RUN}")
-    print("restored", os.path.dirname(prev[-1]), sorted(os.listdir(prev[-1])), flush=True)
-for d in glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)[:1]:
+own = glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)
+if FINISH:   # every job's output is attached here; only this job's own earlier output is restored as it is
+    prev, own = ([p for p in ps if f"dh-study1-{JOB}/" in p] for ps in (prev, own))
+for w in FOLDERS:
+    mine = [p for p in prev if f"/{os.path.basename(w)}/" in p]
+    if mine and not os.path.exists(f"{w}/runs/{RUN}"):
+        shutil.copytree(os.path.dirname(mine[-1]), f"{w}/runs/{RUN}")
+        print("restored", os.path.dirname(mine[-1]), sorted(os.listdir(mine[-1])), flush=True)
+for d in own:
     shutil.copytree(d, f"runs/{RUN}_sessions", dirs_exist_ok=True)
 os.makedirs(f"runs/{RUN}_sessions", exist_ok=True)
+half_lines = {os.path.basename(f): 1 for f in raw_files() if drop_half_line(f)}
+rows_start = saved_rows()
+short = {m: (rows_start.get(m, 0), n) for m, n in MIN_ROWS.items() if rows_start.get(m, 0) < n}
+assert not short, f"saved rows are missing from the attached output, stopping before anything is scored: {short}"
 
 sh(f"pip install -q {PINS} statsmodels jsonschema sentencepiece")
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
@@ -92,13 +131,14 @@ print(lock.stdout, lock.stderr, flush=True)
 lock = json.loads(lock.stdout.strip().splitlines()[-1])
 assert lock["status"] == "MATCH" and lock["lock_sha256"] == LOCK_SHA, lock
 
-session = {"job": JOB, "group": GROUP, "finish": FINISH, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+session = {"job": JOB, "group": GROUP + SIDE, "side": SIDE, "finish": FINISH, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "package_zip": os.path.basename(zips[0]) if zips else None, "package_zip_sha256": zip_sha, "package_zip_sha256_published": zip_sha_published,
-           "lock": lock, "pins": PINS, "models": {}}
-log = f"runs/{RUN}_sessions/{JOB}_console.log"
+           "lock": lock, "pins": PINS, "budget_h": BUDGET_H, "half_lines_dropped": half_lines, "models": {}}
+log = f"{W}/runs/{RUN}_sessions/{JOB}_console.log"
 
 session["tools_sha256"] = {}
 for rel, text in TOOLS.items():
+    os.makedirs(os.path.dirname(rel), exist_ok=True)
     open(rel, "w").write(text)
     session["tools_sha256"][rel] = hashlib.sha256(text.encode()).hexdigest()
 
@@ -118,28 +158,54 @@ if TALKIE_CHECK and not os.path.exists(f"runs/{RUN}_sessions/talkie_repack_check
         shutil.copy("prereg/talkie_repack_check.json", f"runs/{RUN}_sessions/talkie_repack_check.json")
         os.remove("prereg/talkie_repack_check.json")   # keep the frozen tree unchanged
 
-for m in GROUP:
-    if left() < 600:
-        session["models"][m] = "not started (time budget)"; continue
-    t = time.time()
-    rc = sh(f"python -m dh run --run-id {RUN} --models {m} --skip-judges --no-analyze 2>&1 | tee -a {log}",
-            timeout=left())
-    session["models"][m] = {"rc": rc, "minutes": round((time.time() - t) / 60, 1)}
-    shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True)
-    print(f"[{(time.time()-T0)/3600:.2f} h] {m}: {session['models'][m]}", flush=True)
+
+
+def score(models, w, env=None, cache="~/.cache/huggingface"):
+    """Score the models one after another in the package copy `w`; drop each download afterwards."""
+    for m in models:
+        if left() < 600:
+            session["models"][m] = "not started (time budget)"; continue
+        t = time.time()
+        rc = sh(f"python -m dh run --run-id {RUN} --models {m} --skip-judges --no-analyze 2>&1 | tee -a {log}",
+                timeout=left(), cwd=w, env=env)
+        session["models"][m] = {"rc": rc, "minutes": round((time.time() - t) / 60, 1)}
+        shutil.rmtree(os.path.expanduser(cache + "/hub"), ignore_errors=True)
+        print(f"[{(time.time()-T0)/3600:.2f} h] {m}: {session['models'][m]}", flush=True)
+
+
+if SIDE:
+    # The large model takes turns between the two GPUs and leaves half of each one idle, so the
+    # small models run next to it: same frozen command, own package copy, own download folder.
+    # They start once the large model has saved a new row (or ended), so it is placed first.
+    size = sum(map(os.path.getsize, raw_files()))
+    main = threading.Thread(target=score, args=(GROUP, W))
+    main.start()
+    while main.is_alive() and left() > 600 and sum(map(os.path.getsize, raw_files("mc_*.jsonl"))) <= size:
+        main.join(10)
+    cache = "~/.cache/huggingface_side"
+    score(SIDE, FOLDERS[1], {**os.environ, "PYTHONPATH": FOLDERS[1] + "/src", "HF_HOME": os.path.expanduser(cache)}, cache)
+    main.join()
+else:
+    score(GROUP, W)
 
 if FINISH:
+    if not os.path.exists(f"runs/{RUN}"):   # merge all job outputs into one run folder; stops if anything is missing
+        rc = sh(f"python kaggle/study1/merge_runs.py runs/{RUN} /kaggle/input 2>&1 | tee -a {log}")
+        assert rc == 0, "the job outputs could not be merged"
     rc = sh(f"python -m dh run --run-id {RUN} 2>&1 | tee -a {log}", timeout=left())
     session["finish_rc"] = rc
     if rc == 0:
         sh(f"python -m dh verify runs/{RUN} 2>&1 | tee -a {log}")
 
+session["rows_start"], session["rows_end"] = rows_start, saved_rows()
 session["ended_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 session["hours"] = round((time.time() - T0) / 3600, 2)
-json.dump(session, open(f"runs/{RUN}_sessions/{JOB}_{int(T0)}.json", "w"), indent=1)
-# Keep the output small: only runs/ is carried to the next session
-for d in os.listdir(W):
-    if d != "runs":
-        p = os.path.join(W, d)
-        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+for w in FOLDERS:
+    os.makedirs(f"{w}/runs/{RUN}_sessions", exist_ok=True)
+    json.dump(session, open(f"{w}/runs/{RUN}_sessions/{JOB}_{int(T0)}.json", "w"), indent=1)
+    # Keep the output small: only runs/ is carried to the next session
+    for d in os.listdir(w):
+        if d != "runs":
+            p = os.path.join(w, d)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 print(json.dumps(session, indent=1), flush=True)

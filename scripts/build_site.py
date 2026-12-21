@@ -66,7 +66,7 @@ HYP = [
 CHIP = {  # label -> css class
     "Sealed": "sealed", "Supported": "yes", "Not supported": "no", "Inconclusive": "maybe",
     "Not testable": "na", "Descriptive": "desc", "Effect found": "yes", "No effect detected": "no",
-    "Running": "run", "Resuming": "maybe", "Done": "yes", "Queued": "sealed", "Failed": "bad",
+    "Running": "run", "Resuming": "maybe", "Checking": "maybe", "Done": "yes", "Queued": "sealed", "Failed": "bad",
 }
 
 
@@ -242,8 +242,9 @@ def page(out):
         lock_sha = sha256_json(lock)
     except Exception:
         pass
-    st_p = ROOT / "kaggle" / "study1" / "status.json"
-    status = json.loads(st_p.read_text()) if st_p.exists() else {}
+    # status.live.json is the autopilot's own copy (branch study1-status); the newer file wins
+    st = [ROOT / "kaggle" / "study1" / n for n in ("status.json", "status.live.json")]
+    status = max((json.loads(p.read_text()) for p in st if p.exists()), key=lambda s: s.get("updated_utc", ""), default={})
     res_p = ROOT / "runs" / "study1" / "analysis" / "results.json"
     res = json.loads(res_p.read_text()) if res_p.exists() else None
     ver = verdicts(res)
@@ -259,7 +260,7 @@ def page(out):
     # The 12 StoriesLM CPU jobs are shown as one card, so the page stays short on a phone.
     cpu = [j for j in jobs if j.get("hw") == "CPU"]
     if cpu:
-        order = ["Failed", "Running", "Resuming", "Queued", "Done"]
+        order = ["Failed", "Running", "Checking", "Resuming", "Queued", "Done"]
         st = next((s for s in order if any(j.get("state") == s for j in cpu)), "Queued")
         if st == "Queued" and any(j.get("state") == "Done" for j in cpu):
             st = "Running"
