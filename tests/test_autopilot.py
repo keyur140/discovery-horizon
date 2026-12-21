@@ -1,0 +1,180 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+"""The Kaggle autopilot (kaggle/study1/autopilot.py) against a simulated Kaggle."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "kaggle" / "study1"))
+import autopilot  # noqa: E402
+
+ALL_CPU = [j for j, s in autopilot.JOBS.items() if not s["gpu"]]
+LOCK = {"status": "MATCH", "lock_sha256": autopilot.LOCK_SHA}
+
+
+class FakeKaggle:
+    """Remembers the state and saved rows of every job and answers like the CLI."""
+
+    def __init__(self, exp):
+        self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
+        self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
+
+    def finish_session(self, job, rows, state="COMPLETE", twice=0):
+        """End the running session of `job` with `rows` = {model: total saved rows}."""
+        start = dict(self.rows.get(job, {}))
+        self.state[job] = state
+        if state == "COMPLETE":
+            self.rows[job] = {**start, **rows}
+            self.sessions.setdefault(job, []).append({
+                "started_utc": f"2026-12-22T{len(self.sessions.get(job, [])):02d}:00:00Z", "lock": self.lock,
+                "models": {m: {"rc": 0 if n >= self.exp[m] else "timeout"} for m, n in self.rows[job].items()},
+                "rows_start": start, "rows_end": self.rows[job]})
+        self.twice = twice
+
+    def __call__(self, *args, tries=6):
+        if args[0] == "quota":
+            return 0, f"resource,used,remaining,total,refreshAt\nGPU,1.00h,{self.quota:.2f}h,30.00h,x\nTPU,0.00h,20.00h,20.00h,x"
+        if args[1] == "push":
+            folder = Path(args[args.index("-p") + 1])
+            meta = json.loads((folder / "kernel-metadata.json").read_text())
+            job = meta["id"].split("dh-study1-")[1]
+            if not meta["enable_gpu"] and sum(self.state.get(j) == "RUNNING" for j in ALL_CPU) >= self.cpu_cap:
+                return 0, "Kernel push error: Maximum batch CPU session count of 5 reached."
+            code = next(folder.glob("*.py")).read_text()
+            assert "@@" not in code
+            self.pushed.append((job, bool(meta["kernel_sources"]), float(re.search(r"^BUDGET_H = ([\d.]+)", code, re.M).group(1)),
+                                eval(re.search(r"^MIN_ROWS = (\{.*?\})", code, re.M).group(1))))
+            self.state[job] = "RUNNING"
+            return 0, "Kernel version 1 successfully pushed.  Please check progress at https://example.org"
+        job = args[2].split("dh-study1-")[1]
+        if args[1] == "status":
+            s = self.state.get(job)
+            return (0, f'x has status "KernelWorkerStatus.{s}"') if s else (1, f"Cannot access kernel '{job}'")
+        if args[1] == "output":
+            run = Path(args[args.index("-p") + 1]) / "discovery-horizon" / "runs"
+            (run / "study1" / "raw").mkdir(parents=True)
+            (run / "study1_sessions").mkdir()
+            if self.state[job] == "ERROR":
+                return 1, "no output"
+            for m, n in self.rows.get(job, {}).items():
+                lines = [json.dumps({"condition": "direct", "item": f"i{k}"}) for k in range(n)]
+                lines += lines[:self.twice]
+                (run / "study1" / "raw" / f"mc_{m}.jsonl").write_text("\n".join(lines) + "\n")
+            for i, s in enumerate(self.sessions.get(job, [])):
+                (run / "study1_sessions" / f"{job}_{i}.json").write_text(json.dumps(s))
+            return 0, "ok"
+        raise AssertionError(args)
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    exp = {m: 10 for s in autopilot.JOBS.values() for m in s["group"]}
+    k = FakeKaggle(exp)
+    monkeypatch.setattr(autopilot, "kaggle", k)
+    monkeypatch.setattr(autopilot, "expected_rows", lambda: exp)
+    monkeypatch.setattr(autopilot, "STATUS", tmp_path / "status.json")
+    monkeypatch.setattr(autopilot, "LIVE", tmp_path / "status.live.json")
+    monkeypatch.setattr(autopilot.time, "sleep", lambda s: None)
+    done = [{"job": "g0-repack", "models": ["repack-check"], "models_done": ["repack-check"], "rows": {}}]
+    (tmp_path / "status.json").write_text(json.dumps({"started": "2026-12-15T01:15Z", "jobs": done}))
+    k.run = lambda go=True: autopilot.cycle(tmp_path / "out", go)
+    k.job = lambda job: next(j for j in json.loads((tmp_path / "status.json").read_text())["jobs"] if j["job"] == job)
+    return k
+
+
+def test_expected_rows_total():
+    assert sum(autopilot.expected_rows().values()) == 76431
+
+
+def test_first_cycle_starts_one_gpu_and_five_cpu_jobs(world):
+    assert world.run(go=False) == 0 and world.pushed == []
+    assert world.run() == 0
+    assert [p[0] for p in world.pushed] == ["g1-talkie1930", *ALL_CPU[:5]]
+    assert not any(resume for _, resume, _, _ in world.pushed)
+    world.run()
+    assert len(world.pushed) == 6     # everything is running, so nothing is started twice
+
+
+def test_resume_then_next_job(world):
+    world.run()
+    c01 = autopilot.JOBS[ALL_CPU[0]]["group"]
+    world.finish_session(ALL_CPU[0], {c01[0]: 10, c01[1]: 4})
+    assert world.run() == 0
+    assert world.pushed[-1] == (ALL_CPU[0], True, 11.3, {c01[0]: 10, c01[1]: 4})
+    assert world.job(ALL_CPU[0])["models_done"] == [c01[0]]
+    world.finish_session(ALL_CPU[0], {m: 10 for m in c01})
+    assert world.run() == 0
+    assert world.job(ALL_CPU[0])["state"] == "Done" and world.pushed[-1][0] == ALL_CPU[5]
+
+
+def test_no_progress_is_retried_once_only(world):
+    world.run()
+    world.finish_session("g1-talkie1930", {}, state="ERROR")
+    assert world.run() == 0 and world.job("g1-talkie1930")["retries"] == 1
+    world.finish_session("g1-talkie1930", {}, state="ERROR")
+    n = len(world.pushed)
+    assert world.run() == 1 and world.job("g1-talkie1930")["state"] == "Failed"
+    assert [p[0] for p in world.pushed[n:]] == ["g2-tw-base"]     # the GPU does not stay idle
+    assert world.run() == 1 and len(world.pushed) == n + 1
+
+
+def test_error_after_progress_keeps_the_known_rows(world):
+    world.run()
+    m = "talkie-1930-13b-base"
+    world.finish_session("g1-talkie1930", {m: 6})
+    world.run()
+    world.finish_session("g1-talkie1930", {}, state="ERROR")
+    assert world.run() == 0
+    assert world.pushed[-1] == ("g1-talkie1930", True, 11.3, {m: 6}) and world.job("g1-talkie1930")["rows"] == {m: 6}
+
+
+@pytest.mark.parametrize("fault", ["duplicate", "lost", "lock", "cancel"])
+def test_failed_checks_stop_the_job(world, fault):
+    world.run()
+    m = "talkie-1930-13b-base"
+    world.finish_session("g1-talkie1930", {m: 6})
+    world.run()
+    n = len(world.pushed)
+    if fault == "lost":
+        world.rows["g1-talkie1930"] = {m: 3}
+    if fault == "lock":
+        world.lock = {"status": "DEVIATION", "lock_sha256": "x"}
+    world.finish_session("g1-talkie1930", {m: 3 if fault == "lost" else 8}, twice=2 * (fault == "duplicate"),
+                         state="CANCEL_ACKNOWLEDGED" if fault == "cancel" else "COMPLETE")
+    assert world.run() == 1
+    assert "g1-talkie1930" not in [p[0] for p in world.pushed[n:]]
+    assert world.job("g1-talkie1930")["state"] == "Checking"
+
+
+def test_gpu_quota_sets_the_session_length(world):
+    world.quota = 6.0
+    world.run()
+    assert world.pushed[0][:3] == ("g1-talkie1930", False, 5.6)
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 5})
+    world.quota = 0.7
+    n = len(world.pushed)
+    assert world.run() == 0 and len(world.pushed) == n     # waits for the weekly reset
+
+
+def test_newest_progress_file_wins(world):
+    world.run()
+    newer = json.loads(autopilot.STATUS.read_text())
+    newer["updated_utc"] = "2099-01-01T00:00:00Z"
+    newer["jobs"][1]["rows"]["talkie-1930-13b-base"] = 7
+    autopilot.LIVE.write_text(json.dumps(newer))
+    world.run()
+    assert world.job("g1-talkie1930")["rows"]["talkie-1930-13b-base"] == 7
+
+
+def test_no_login_stops(world):
+    world.state = {}
+    with pytest.raises(SystemExit):
+        world.run()

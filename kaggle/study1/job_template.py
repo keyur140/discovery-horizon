@@ -20,11 +20,12 @@ GROUP = @@GROUP@@               # model ids, in order
 TALKIE_CHECK = @@TALKIE@@       # run scripts/check_talkie_repack.py first (prereg 5.3)
 FINISH = @@FINISH@@             # judges + analysis on the merged run (no model scoring)
 TOOLS = @@TOOLS@@               # helper scripts added after the freeze (not locked), written into scripts/
+MIN_ROWS = @@MIN_ROWS@@         # rows already saved per model; the session refuses to start with fewer
 TALKIE_PKG = "git+https://github.com/talkie-lm/talkie@35317ba3a84861a84c84065bd73faf88ad19329c"
 RUN = "study1"
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 PINS = "transformers==5.20.2 accelerate==1.15.0"   # same GPU stack as the pilot (pilot-all/environment.json)
-BUDGET_H = 11.3                 # stop cleanly before Kaggle's 12 h limit
+BUDGET_H = @@BUDGET@@                 # stop cleanly before Kaggle's 12 h limit (or the weekly GPU quota)
 W = "/kaggle/working/discovery-horizon"
 T0 = time.time()
 
@@ -50,6 +51,27 @@ def sh(cmd, timeout=None):
 
 def left():
     return BUDGET_H * 3600 - (time.time() - T0)
+
+
+def saved_rows():
+    """Saved rows per model: multiple-choice rows plus open answers."""
+    n = {}
+    for f in glob.glob(f"runs/{RUN}/raw/mc_*.jsonl") + glob.glob(f"runs/{RUN}/raw/open_*.jsonl"):
+        m = os.path.basename(f).split("_", 1)[1][:-6]
+        n[m] = n.get(m, 0) + sum(1 for l in open(f, encoding="utf-8") if l.strip())
+    return n
+
+
+def drop_half_line(path):
+    """Remove a last line that was cut off while being written (it is not a saved row)."""
+    data = open(path, "rb").read()
+    body, _, last = data.rstrip(b"\n").rpartition(b"\n")
+    try:
+        json.loads(last or b"{}")
+        return 0
+    except ValueError:
+        open(path, "wb").write(body + (b"\n" if body else b""))
+        return 1
 
 
 # 1. Frozen package from the private dataset (zip of main at the frozen commit, no runs/)
@@ -78,6 +100,10 @@ if prev and not os.path.exists(f"runs/{RUN}"):
 for d in glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)[:1]:
     shutil.copytree(d, f"runs/{RUN}_sessions", dirs_exist_ok=True)
 os.makedirs(f"runs/{RUN}_sessions", exist_ok=True)
+half_lines = {os.path.basename(f): 1 for f in sorted(glob.glob(f"runs/{RUN}/raw/*.jsonl")) if drop_half_line(f)}
+rows_start = saved_rows()
+short = {m: (rows_start.get(m, 0), n) for m, n in MIN_ROWS.items() if rows_start.get(m, 0) < n}
+assert not short, f"saved rows are missing from the attached output, stopping before anything is scored: {short}"
 
 sh(f"pip install -q {PINS} statsmodels jsonschema sentencepiece")
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
@@ -94,7 +120,7 @@ assert lock["status"] == "MATCH" and lock["lock_sha256"] == LOCK_SHA, lock
 
 session = {"job": JOB, "group": GROUP, "finish": FINISH, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "package_zip": os.path.basename(zips[0]) if zips else None, "package_zip_sha256": zip_sha, "package_zip_sha256_published": zip_sha_published,
-           "lock": lock, "pins": PINS, "models": {}}
+           "lock": lock, "pins": PINS, "budget_h": BUDGET_H, "half_lines_dropped": half_lines, "models": {}}
 log = f"runs/{RUN}_sessions/{JOB}_console.log"
 
 session["tools_sha256"] = {}
@@ -134,6 +160,7 @@ if FINISH:
     if rc == 0:
         sh(f"python -m dh verify runs/{RUN} 2>&1 | tee -a {log}")
 
+session["rows_start"], session["rows_end"] = rows_start, saved_rows()
 session["ended_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 session["hours"] = round((time.time() - T0) / 3600, 2)
 json.dump(session, open(f"runs/{RUN}_sessions/{JOB}_{int(T0)}.json", "w"), indent=1)

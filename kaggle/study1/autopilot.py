@@ -1,0 +1,286 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science,
+#   Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: MIT
+"""One cycle of the confirmatory run `study1` on Kaggle.
+
+    python kaggle/study1/autopilot.py WORK_DIR         look only: check outputs, write status.json
+    python kaggle/study1/autopilot.py WORK_DIR --go    the same, then start the next sessions
+
+A cycle asks Kaggle for the state of every unfinished job and downloads the output of the
+jobs that stopped. It checks that the lock is MATCH, that no row is saved twice and that no
+saved row was lost, and counts the saved rows. With --go it then starts the next sessions:
+up to 5 CPU jobs, and one GPU job at a time (decision D43) within the weekly GPU quota.
+
+A session that saved nothing new is tried once more. After that, or after any failed check,
+the job is left alone, listed under "needs attention", and the exit code is 1.
+
+It prints row counts only, never an answer or a score, so nobody sees a result before the
+run is complete. The same command is used by hand and by .github/workflows/autopilot.yml.
+Needs the Kaggle CLI (2.2.5) and KAGGLE_API_TOKEN.
+"""
+import glob, json, re, shutil, subprocess, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "src")]
+from make_jobs import JOBS, USER, write  # noqa: E402
+
+STATUS = HERE / "status.json"
+LIVE = HERE / "status.live.json"   # the autopilot's last file, fetched from the branch study1-status
+LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
+CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job at a time is D43
+SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
+STEPS = ("finish", "repack-check")
+LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
+         "g2-tw-base": "TypewriterLM-1913 base (7B)", "g3-tw-sft": "TypewriterLM-1913 SFT (7B)",
+         "g4-controls": "Modern controls (7B, 13B)", "g5-small": "TimeCapsule + Mr. Chatterbox",
+         "z-finish": "Blind judges + analysis"}
+
+
+# ---------- Kaggle CLI ----------
+def kaggle(*args, tries=6):
+    """Run one Kaggle CLI command; wait and retry when Kaggle limits the request rate."""
+    for i in range(tries):
+        r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=900)
+        text = (r.stdout + r.stderr).strip()
+        if "Too Many Requests" not in text and "rate limited" not in text:
+            break
+        time.sleep(20 * (i + 1))
+    return r.returncode, text
+
+
+def state_of(job):
+    """RUNNING, QUEUED, COMPLETE, ERROR, CANCEL..., or None when the job was never started."""
+    rc, text = kaggle("kernels", "status", f"{USER}/dh-study1-{job}")
+    m = re.search(r"KernelWorkerStatus\.(\w+)", text)
+    if m:
+        return m.group(1)
+    if "Cannot access kernel" in text or "404" in text:
+        return None
+    raise SystemExit(f"Kaggle did not answer for {job}: {text[:300]}")
+
+
+def gpu_hours_left():
+    rc, text = kaggle("quota", "-v")
+    m = re.search(r"^GPU,[\d.]+h,([\d.]+)h", text, re.M)
+    return float(m.group(1)) if m else None
+
+
+def push(folder, gpu):
+    """Start a session. Returns (started, last line of the CLI's answer)."""
+    rc, text = kaggle("kernels", "push", "-p", str(folder), *(["--accelerator", "NvidiaTeslaT4"] if gpu else []))
+    return "successfully pushed" in text, text.splitlines()[-1][:200] if text else "no answer"
+
+
+# ---------- what must be there, and what is there ----------
+def expected_rows():
+    """Rows each model must produce (multiple-choice rows + open answers), by the same
+    rules as the frozen runner's _has_pending (src/dh/runner.py)."""
+    from dh import prompts
+    from dh.benchmark import check_all, eligible, load_items, load_lexicon
+    from dh.runner import _p, all_conditions, expand_models, load_config
+    from dh.split import select
+    cfgp = str(ROOT / "config" / "study.yaml")
+    cfg, mcfg, _ = load_config(cfgp)
+    items = load_items(_p(cfgp, cfg["items"]))
+    chk = check_all(items, load_lexicon(_p(cfgp, cfg["lexicon"])))
+    valid = select([i for i in items if i.id not in chk["errors"]], "locked", universe=[i.id for i in items])
+    placebo = prompts.placebo_map(valid, int(cfg["run_seed"]))
+    exp = {}
+    for spec in expand_models(mcfg):
+        if not spec.enabled or spec.role == "judge":
+            continue
+        gen = spec.backend != "hf_masked"
+        n = 0
+        for cond in all_conditions(cfg):
+            for it in valid:
+                role = eligible(it, spec.cutoff_year)
+                if role == "excluded" and not (cond == "direct" and cfg.get("given_context_secondary")):
+                    continue
+                if cond != "direct" and role != "foresight":
+                    continue
+                if cond not in ("direct", *prompts.WORDINGS) and not gen:
+                    continue
+                if cond == "cross_field" and not it.raw.get("cross_field_context"):
+                    continue
+                if cond == "cross_field_placebo" and it.id not in placebo:
+                    continue
+                n += 1
+        if gen and cfg.get("open_ended", {}).get("enabled"):
+            n += sum(1 for it in valid if eligible(it, spec.cutoff_year) == "foresight") * cfg["open_ended"].get("samples", 1)
+        exp[spec.id] = n
+    return exp
+
+
+def read_output(folder, job):
+    """Counts and checks for one downloaded job output (no score is read)."""
+    rows, problems = {}, []
+    for f in sorted(glob.glob(f"{folder}/**/runs/study1/raw/*.jsonl", recursive=True)):
+        name = Path(f).name
+        if not name.startswith(("mc_", "open_")):
+            continue
+        model, keys, n = name.split("_", 1)[1][:-6], set(), 0
+        for line in open(f, encoding="utf-8"):
+            if line.strip():
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue            # a line cut off mid-write; the next session removes it
+                n += 1
+                keys.add((r.get("condition"), r["item"], r.get("sample")))
+        if len(keys) != n:
+            problems.append(f"{name}: {n - len(keys)} rows saved twice")
+        rows[model] = rows.get(model, 0) + len(keys)
+    sessions = [json.load(open(f)) for f in glob.glob(f"{folder}/**/runs/study1_sessions/{job}_*.json", recursive=True)]
+    sessions.sort(key=lambda s: s["started_utc"])
+    for s in sessions:
+        if s["lock"]["status"] != "MATCH" or s["lock"]["lock_sha256"] != LOCK_SHA:
+            problems.append(f"session {s['started_utc']}: lock is not MATCH")
+    finished = {m for s in sessions for m, r in s.get("models", {}).items() if isinstance(r, dict) and r.get("rc") == 0}
+    if any(s.get("finish_rc") == 0 for s in sessions):
+        finished.add("finish")
+    if glob.glob(f"{folder}/**/runs/study1_sessions/talkie_repack_check.json", recursive=True):
+        finished.add("repack-check")
+    return {"rows": rows, "problems": problems, "finished": finished, "sessions": sessions}
+
+
+def models_of(job):
+    spec = JOBS[job]
+    return spec["group"] or (["repack-check"] if spec.get("talkie") else ["finish"])
+
+
+def last_status():
+    """The newest progress file: the one in this checkout or the autopilot's own."""
+    found = [json.loads(p.read_text()) for p in (STATUS, LIVE) if p.exists()]
+    return max(found, key=lambda s: s.get("updated_utc", ""), default={})
+
+
+# ---------- one cycle ----------
+def cycle(work, go):
+    work = Path(work)
+    exp = expected_rows()
+    prev = last_status()
+    before = {j["job"]: j for j in prev.get("jobs", [])}
+    if state_of("g0-repack") is None:   # this job exists, so no answer means no access
+        raise SystemExit("Kaggle refused the login: check KAGGLE_API_TOKEN")
+
+    jobs, attention, ready = [], [], []
+    active = {"cpu": 0, "gpu": 0}
+    for job, spec in JOBS.items():
+        old, models, kind = before.get(job, {}), models_of(job), "gpu" if spec["gpu"] else "cpu"
+        entry = {"job": job, "label": LABEL.get(job) or f"StoriesLM {spec['group'][0][-4:]}–{spec['group'][-1][-4:]}",
+                 "models": models, "models_done": [m for m in models if m in old.get("models_done", [])],
+                 "rows": {m: old.get("rows", {}).get(m, 0) for m in spec["group"]},
+                 "rows_expected": {m: exp.get(m, 0) for m in spec["group"]},
+                 "state": "Queued", "retries": old.get("retries", 0), "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
+        jobs.append(entry)
+        if len(entry["models_done"]) == len(models):
+            entry["state"] = "Done"
+            continue
+        state = state_of(job)
+        if state in ("RUNNING", "QUEUED"):
+            entry["state"] = "Running"
+            active[kind] += 1
+            continue
+        if state is None:
+            if job != "z-finish":
+                ready.append((entry, kind, False, False))
+            continue
+
+        # The last session ended: fetch what it saved and check it.
+        folder = work / job
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
+        got = read_output(folder, job)
+        known = sum(entry["rows"].values())
+        lost = {m: (n, got["rows"].get(m, 0)) for m, n in entry["rows"].items() if got["rows"].get(m, 0) < n}
+        if rc != 0 and not got["sessions"] and state == "COMPLETE":
+            attention.append(f"{job}: output could not be downloaded ({text.splitlines()[-1][:160] if text else 'no answer'})")
+            entry["state"] = "Checking"
+            continue
+        if got["problems"] or (lost and state == "COMPLETE"):
+            attention.append(f"{job}: {'; '.join(got['problems']) or f'saved rows are missing (before, now): {lost}'}")
+            entry["state"] = "Checking"
+            continue
+        if not lost:
+            entry["rows"] = {m: got["rows"].get(m, 0) for m in spec["group"]}
+            entry["models_done"] = [m for m in models if m in got["finished"] and entry["rows"].get(m, 0) >= exp.get(m, 0)]
+        if len(entry["models_done"]) == len(models):
+            entry["state"], entry["retries"] = "Done", 0
+            continue
+        entry["state"] = "Resuming"
+        last = got["sessions"][-1] if got["sessions"] else {}
+        # (sessions started before 22 Dec 2026 do not record rows_start and rows_end)
+        progressed = state == "COMPLETE" and bool(last) and (
+            "rows_end" not in last or sum(last["rows_end"].values()) > sum(last["rows_start"].values()))
+        if state.startswith("CANCEL"):
+            attention.append(f"{job}: stopped by hand on Kaggle, so it is not restarted")
+            entry["state"] = "Checking"
+        elif not progressed and entry["retries"] >= 1:
+            attention.append(f"{job}: two sessions in a row saved nothing new (last state {state})")
+            entry["state"] = "Failed"
+        else:
+            ready.append((entry, kind, bool(got["sessions"]) or known > 0, not progressed))
+
+    # Start the next sessions, in job order.
+    started, notes = [], []
+    if go and ready:
+        hours = gpu_hours_left()
+        for entry, kind, resume, is_retry in ready:
+            job, gpu = entry["job"], kind == "gpu"
+            if active[kind] >= (GPU_MAX if gpu else CPU_MAX):
+                continue
+            budget = SESSION_H
+            if gpu and hours is not None:
+                budget = min(SESSION_H, hours - 0.4)
+                if budget < MIN_GPU_H:
+                    notes.append(f"GPU: {hours:.1f} h of the weekly quota left, waiting for the reset")
+                    active[kind] = GPU_MAX
+                    continue
+            if state_of(job) in ("RUNNING", "QUEUED"):   # started by someone else meanwhile
+                active[kind] += 1
+                entry["state"] = "Running"
+                continue
+            folder = write(work / "_jobs", job, resume=resume, budget=budget,
+                           min_rows={m: n for m, n in entry["rows"].items() if n})
+            ok, answer = push(folder, gpu)
+            if ok:
+                active[kind] += 1
+                entry["state"], entry["retries"] = "Running", entry["retries"] + 1 if is_retry else 0
+                started.append(f"{job} ({budget:.1f} h)")
+            else:
+                notes.append(f"{job}: {answer}")
+                if "session count" in answer or "quota" in answer:
+                    active[kind] = CPU_MAX   # no free slot of this kind now
+            time.sleep(3)
+
+    now = datetime.now(timezone.utc)
+    status = {"run_id": "study1", "started": prev.get("started", "2026-12-15T01:15Z"),
+              "updated": now.strftime("%d %b %Y, %H:%M UTC"), "updated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "jobs": jobs}
+    STATUS.write_text(json.dumps(status, indent=1) + "\n")
+
+    done = sum(len([m for m in j["models_done"] if m not in STEPS]) for j in jobs)
+    total = sum(len([m for m in j["models"] if m not in STEPS]) for j in jobs)
+    rows, want = (sum(sum(j[k].values()) for j in jobs) for k in ("rows", "rows_expected"))
+    print(f"{rows:,} of {want:,} rows saved ({100 * rows / want:.1f}%), {done} of {total} models complete")
+    for title, lines in (("running", [j["job"] for j in jobs if j["state"] == "Running"]), ("started now", started),
+                         ("notes", notes), ("NEEDS ATTENTION", attention)):
+        if lines:
+            print(f"{title}: " + "; ".join(lines))
+    if done == total:
+        print("all rows are in: ready for the final step (judges and analysis)")
+    return 1 if attention else 0
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if a != "--go"]
+    if len(args) != 1:
+        raise SystemExit(__doc__)
+    sys.exit(cycle(args[0], "--go" in sys.argv))

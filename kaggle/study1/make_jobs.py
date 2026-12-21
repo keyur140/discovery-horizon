@@ -40,7 +40,7 @@ JOBS = {**{k: {**v, "gpu": True} for k, v in GPU.items()},
         **{k: {**v, "gpu": True} for k, v in FINISH.items()}}
 
 
-def write(out, job, resume=False, extra_sources=()):
+def write(out, job, resume=False, extra_sources=(), budget=11.3, min_rows=None):
     spec = JOBS[job]
     slug = f"dh-study1-{job}"
     d = Path(out) / job
@@ -48,6 +48,7 @@ def write(out, job, resume=False, extra_sources=()):
     code = (HERE / "job_template.py").read_text()
     code = (code.replace("@@JOB@@", job).replace("@@GROUP@@", json.dumps(spec["group"]))
             .replace("@@TALKIE@@", str(bool(spec.get("talkie")))).replace("@@FINISH@@", str(bool(spec.get("finish"))))
+            .replace("@@BUDGET@@", repr(round(float(budget), 2))).replace("@@MIN_ROWS@@", repr(dict(min_rows or {})))
             .replace("@@TOOLS@@", repr({rel: (HERE.parents[1] / rel).read_text() for rel in TOOLS.get(job, [])})))
     (d / f"{slug}.py").write_text(code)
     meta = {"id": f"{USER}/{slug}", "title": slug, "code_file": f"{slug}.py", "language": "python",

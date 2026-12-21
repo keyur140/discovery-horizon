@@ -1,0 +1,70 @@
+# Discovery Horizon
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+# Conducted independently; not an official Brunel University London project.
+# Keeps the confirmatory run `study1` going. Every two hours it checks the Kaggle jobs and
+# starts the next sessions (kaggle/study1/autopilot.py), then refreshes the live page.
+# It counts saved rows only: no answer or score is read, printed or stored here.
+# It does nothing until the repository secret KAGGLE_API_TOKEN exists. To stop it, delete
+# that secret or disable this workflow in the Actions tab.
+name: autopilot
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study1-autopilot
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  cycle:
+    if: github.repository == 'keyur140/discovery-horizon' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write   # saves the progress file on the branch study1-status
+      actions: write    # asks the pages workflow to rebuild the live page
+    steps:
+      - name: Is the Kaggle key set?
+        id: key
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -n "$KAGGLE_API_TOKEN" ]; then echo "set=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::KAGGLE_API_TOKEN is not set, so the autopilot is off."; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.set == 'yes'
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.set == 'yes'
+        with:
+          python-version: "3.13"
+      - name: Install
+        if: steps.key.outputs.set == 'yes'
+        run: pip install -q kaggle==2.2.5 numpy pandas scipy statsmodels pyyaml jsonschema
+      - name: Latest progress file
+        if: steps.key.outputs.set == 'yes'
+        run: |
+          if git fetch -q origin study1-status; then git show FETCH_HEAD:status.json > kaggle/study1/status.live.json; fi
+      - name: One cycle
+        id: cycle
+        if: steps.key.outputs.set == 'yes'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python kaggle/study1/autopilot.py "$RUNNER_TEMP/out" --go | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the progress file and refresh the live page
+        if: always() && (steps.cycle.outcome == 'success' || steps.cycle.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          parent=()
+          if git fetch -q origin study1-status; then parent=(-p "$(git rev-parse FETCH_HEAD)"); fi
+          blob=$(git hash-object -w kaggle/study1/status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "study1 progress")
+          git push -q origin "$commit:refs/heads/study1-status"
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -1,7 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "19 Dec 2026, 00:17 UTC",
+ "updated": "21 Dec 2026, 23:28 UTC",
+ "updated_utc": "2026-12-21T23:28:25Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -15,6 +16,7 @@
    "rows": {},
    "rows_expected": {},
    "state": "Done",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -23,14 +25,17 @@
    "models": [
     "talkie-1930-13b-base"
    ],
-   "models_done": [],
+   "models_done": [
+    "talkie-1930-13b-base"
+   ],
    "rows": {
-    "talkie-1930-13b-base": 1108
+    "talkie-1930-13b-base": 1631
    },
    "rows_expected": {
     "talkie-1930-13b-base": 1631
    },
-   "state": "Running",
+   "state": "Done",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -46,7 +51,8 @@
    "rows_expected": {
     "typewriter-1913-7b-base": 1796
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -63,6 +69,7 @@
     "typewriter-1913-7b-sft": 1796
    },
    "state": "Queued",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -85,6 +92,7 @@
     "talkie-web-13b-base": 806
    },
    "state": "Queued",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -113,6 +121,7 @@
     "chatterbox-1899-2.7b": 1353
    },
    "state": "Queued",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -147,6 +156,7 @@
     "storieslm-1904": 1026
    },
    "state": "Done",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -181,6 +191,7 @@
     "storieslm-1909": 972
    },
    "state": "Done",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -197,14 +208,15 @@
     "storieslm-1910",
     "storieslm-1911",
     "storieslm-1912",
-    "storieslm-1913"
+    "storieslm-1913",
+    "storieslm-1914"
    ],
    "rows": {
     "storieslm-1910": 992,
     "storieslm-1911": 990,
     "storieslm-1912": 982,
     "storieslm-1913": 1202,
-    "storieslm-1914": 1052
+    "storieslm-1914": 1202
    },
    "rows_expected": {
     "storieslm-1910": 992,
@@ -213,7 +225,8 @@
     "storieslm-1913": 1202,
     "storieslm-1914": 1202
    },
-   "state": "Resuming",
+   "state": "Done",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -230,14 +243,15 @@
     "storieslm-1915",
     "storieslm-1916",
     "storieslm-1917",
-    "storieslm-1918"
+    "storieslm-1918",
+    "storieslm-1919"
    ],
    "rows": {
     "storieslm-1915": 1192,
     "storieslm-1916": 1184,
     "storieslm-1917": 1176,
     "storieslm-1918": 1166,
-    "storieslm-1919": 689
+    "storieslm-1919": 1166
    },
    "rows_expected": {
     "storieslm-1915": 1192,
@@ -246,7 +260,8 @@
     "storieslm-1918": 1166,
     "storieslm-1919": 1166
    },
-   "state": "Resuming",
+   "state": "Done",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -263,14 +278,15 @@
     "storieslm-1920",
     "storieslm-1921",
     "storieslm-1922",
-    "storieslm-1923"
+    "storieslm-1923",
+    "storieslm-1924"
    ],
    "rows": {
     "storieslm-1920": 1178,
     "storieslm-1921": 1162,
     "storieslm-1922": 1152,
     "storieslm-1923": 1136,
-    "storieslm-1924": 715
+    "storieslm-1924": 1136
    },
    "rows_expected": {
     "storieslm-1920": 1178,
@@ -279,7 +295,8 @@
     "storieslm-1923": 1136,
     "storieslm-1924": 1136
    },
-   "state": "Resuming",
+   "state": "Done",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -294,7 +311,7 @@
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1925": 0,
+    "storieslm-1925": 1008,
     "storieslm-1926": 0,
     "storieslm-1927": 0,
     "storieslm-1928": 0,
@@ -307,7 +324,8 @@
     "storieslm-1928": 1114,
     "storieslm-1929": 1108
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -322,7 +340,7 @@
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1930": 0,
+    "storieslm-1930": 841,
     "storieslm-1931": 0,
     "storieslm-1932": 0,
     "storieslm-1933": 0,
@@ -335,7 +353,8 @@
     "storieslm-1933": 1096,
     "storieslm-1934": 1082
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -350,7 +369,7 @@
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1935": 0,
+    "storieslm-1935": 773,
     "storieslm-1936": 0,
     "storieslm-1937": 0,
     "storieslm-1938": 0,
@@ -363,7 +382,8 @@
     "storieslm-1938": 1062,
     "storieslm-1939": 1052
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -391,7 +411,8 @@
     "storieslm-1943": 1020,
     "storieslm-1944": 1012
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -419,7 +440,8 @@
     "storieslm-1948": 970,
     "storieslm-1949": 954
    },
-   "state": "Queued",
+   "state": "Running",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -448,6 +470,7 @@
     "storieslm-1954": 906
    },
    "state": "Queued",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -473,6 +496,7 @@
     "storieslm-1958": 880
    },
    "state": "Queued",
+   "retries": 0,
    "hw": "CPU"
   },
   {
@@ -485,6 +509,7 @@
    "rows": {},
    "rows_expected": {},
    "state": "Queued",
+   "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   }
  ]

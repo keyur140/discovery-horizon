@@ -20,7 +20,27 @@ refuses to start unless the lock matches, and each job also checks the lock itse
 | `z-finish` | 2× T4 | merged run: blind judges, analysis, report, manifest |
 
 **Files.** `make_jobs.py` writes one Kaggle kernel per job from `job_template.py`.
-`update_status.py` writes `status.json`, which the [live page](https://keyur140.github.io/discovery-horizon/) shows.
+`autopilot.py` runs one cycle: it checks every job, downloads what stopped, counts the saved
+rows into `status.json` (shown on the [live page](https://keyur140.github.io/discovery-horizon/))
+and starts the next sessions.
+
+**Autopilot.** Kaggle stops every session at 12 hours, so the run needs a restart twice a day.
+`.github/workflows/autopilot.yml` runs `autopilot.py --go` every two hours on GitHub, which is
+free for a public repository. The rules it follows:
+
+- up to 5 CPU sessions, and one GPU job at a time (decision D43), inside the weekly GPU quota;
+- a job is restarted only if its lock is MATCH, no row is saved twice and no saved row is lost;
+- a session that saved nothing new is tried once more, then left for a person to check;
+- it counts rows and never reads or prints an answer or a score, so the run stays blind.
+
+It needs one repository secret, `KAGGLE_API_TOKEN` (Settings → Secrets and variables →
+Actions). Without the secret it does nothing. To stop it, delete the secret or disable the
+workflow in the Actions tab. Its progress file is kept on the branch `study1-status`. By hand:
+
+```
+python kaggle/study1/autopilot.py WORK_DIR         # look only
+python kaggle/study1/autopilot.py WORK_DIR --go    # also start the next sessions
+```
 
 **Package.** Private Kaggle dataset `discovery-horizon-study1`: `git archive` of `main` at
 `b2cce04` without `runs/`, zip SHA-256
@@ -32,9 +52,10 @@ versions); every run folder also records its full environment in `environment.js
 **Resuming (prereg 3.6).** Rows are saved after every question. A job that reaches the
 12-hour limit stops cleanly at 11.3 hours; the next version of the same kernel gets its
 own earlier output attached (`make_jobs.py OUT --resume <job>`) and continues. Rows
-already scored are kept and never re-scored. Every session writes a record to
-`runs/study1_sessions/<job>_<time>.json` (models, minutes, exit codes, lock status,
-package hash) and its full console log.
+already scored are kept and never re-scored: since 22 Dec 2026 each session is told how many
+rows were already saved, and stops before scoring anything if some are missing. Every
+session writes a record to `runs/study1_sessions/<job>_<time>.json` (models, minutes, exit
+codes, lock status, package hash, saved rows at the start and end) and its full console log.
 
 **Merging.** Each job's run folder holds only its own models (one `mc_<model>.jsonl`,
 `open_<model>.jsonl` and `precision_<model>.jsonl` per model; probe rows filtered by

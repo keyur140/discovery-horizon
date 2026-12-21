@@ -3,3 +3,4 @@ __pycache__/
 results_*.zip*
 dist/
 _site/
+kaggle/study1/status.live.json
