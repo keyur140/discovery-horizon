@@ -57,10 +57,19 @@ rows were already saved, and stops before scoring anything if some are missing. 
 session writes a record to `runs/study1_sessions/<job>_<time>.json` (models, minutes, exit
 codes, lock status, package hash, saved rows at the start and end) and its full console log.
 
-**Merging.** Each job's run folder holds only its own models (one `mc_<model>.jsonl`,
-`open_<model>.jsonl` and `precision_<model>.jsonl` per model; probe rows filtered by
-model), so merging is copying. The `z-finish` job then runs `python -m dh run --run-id
-study1` with nothing left to score, which runs the judges, writes `scores.csv`, the report
-and `MANIFEST.sha256`, and `python -m dh verify` checks it.
+**Merging.** When every row is in, the job `z-finish` starts. `merge_runs.py` first joins the
+job outputs into one run folder. It copies rows byte for byte and stops if
+
+- a row is missing, extra, saved twice, or different between two copies of the same model;
+- a leak-probe row or a float32 precision row is missing;
+- a saved reasoning-aid text does not match its SHA-256;
+- a loaded model revision is not the pinned one, or a part used other inputs or another lock.
+
+`MERGE.json` records the job, the row counts and the file hashes of every model. Then
+`python -m dh run --run-id study1`, with nothing left to score, runs the judges and the
+registered analysis and writes `scores.csv`, the report and `MANIFEST.sha256`, and
+`python -m dh verify` checks it. `tests/test_merge.py` shows on simulated models that
+splitting the run into jobs and merging them gives exactly the same scores and analysis as
+one run done in one go.
 
 Any departure from this plan is logged in `docs/DEVIATIONS.md` with date and reason.

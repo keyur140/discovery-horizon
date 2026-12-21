@@ -94,10 +94,13 @@ assert zip_sha is None or zip_sha_published is None or zip_sha == zip_sha_publis
 # 2. Resume: earlier output of this job (or, for `finish`, the merged run) is restored
 # (run.json is written only when a `dh run` call finishes, so look for the raw/ folder)
 prev = sorted(glob.glob(f"/kaggle/input/**/runs/{RUN}/raw", recursive=True))
+own = glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)
+if FINISH:   # every job's output is attached here; only this job's own earlier output is restored as it is
+    prev, own = ([p for p in ps if f"dh-study1-{JOB}/" in p] for ps in (prev, own))
 if prev and not os.path.exists(f"runs/{RUN}"):
     shutil.copytree(os.path.dirname(prev[-1]), f"runs/{RUN}")
     print("restored", os.path.dirname(prev[-1]), sorted(os.listdir(prev[-1])), flush=True)
-for d in glob.glob(f"/kaggle/input/**/runs/{RUN}_sessions", recursive=True)[:1]:
+for d in own[:1]:
     shutil.copytree(d, f"runs/{RUN}_sessions", dirs_exist_ok=True)
 os.makedirs(f"runs/{RUN}_sessions", exist_ok=True)
 half_lines = {os.path.basename(f): 1 for f in sorted(glob.glob(f"runs/{RUN}/raw/*.jsonl")) if drop_half_line(f)}
@@ -125,6 +128,7 @@ log = f"runs/{RUN}_sessions/{JOB}_console.log"
 
 session["tools_sha256"] = {}
 for rel, text in TOOLS.items():
+    os.makedirs(os.path.dirname(rel), exist_ok=True)
     open(rel, "w").write(text)
     session["tools_sha256"][rel] = hashlib.sha256(text.encode()).hexdigest()
 
@@ -155,6 +159,9 @@ for m in GROUP:
     print(f"[{(time.time()-T0)/3600:.2f} h] {m}: {session['models'][m]}", flush=True)
 
 if FINISH:
+    if not os.path.exists(f"runs/{RUN}"):   # merge all job outputs into one run folder; stops if anything is missing
+        rc = sh(f"python kaggle/study1/merge_runs.py runs/{RUN} /kaggle/input 2>&1 | tee -a {log}")
+        assert rc == 0, "the job outputs could not be merged"
     rc = sh(f"python -m dh run --run-id {RUN} 2>&1 | tee -a {log}", timeout=left())
     session["finish_rc"] = rc
     if rc == 0:

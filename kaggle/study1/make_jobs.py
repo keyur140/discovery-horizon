@@ -34,7 +34,7 @@ GPU = {
 CPU = {f"c{i+1:02d}-storieslm-{YEARS[i*5]}": dict(group=S[i * 5:i * 5 + 5]) for i in range((len(S) + 4) // 5)}
 FINISH = {"z-finish": dict(group=[], finish=True)}
 # Scripts written after the freeze that a job needs (embedded in the job, hash recorded per session)
-TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"]}
+TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"], "z-finish": ["kaggle/study1/merge_runs.py"]}
 JOBS = {**{k: {**v, "gpu": True} for k, v in GPU.items()},
         **{k: {**v, "gpu": False} for k, v in CPU.items()},
         **{k: {**v, "gpu": True} for k, v in FINISH.items()}}

@@ -164,6 +164,26 @@ def test_gpu_quota_sets_the_session_length(world):
     assert world.run() == 0 and len(world.pushed) == n     # waits for the weekly reset
 
 
+def test_final_job_starts_when_every_row_is_in(world):
+    world.quota = 30.0
+    for _ in range(40):
+        assert world.run() == 0
+        if world.pushed[-1][0] == "z-finish":
+            break
+        for job, state in list(world.state.items()):
+            if state == "RUNNING":
+                world.finish_session(job, {m: 10 for m in autopilot.JOBS[job]["group"]})
+    jobs = [p[0] for p in world.pushed]
+    assert jobs[-1] == "z-finish" and sorted(jobs) == sorted(j for j in autopilot.JOBS if j != "g0-repack")
+    meta = json.loads((autopilot.STATUS.parent / "out" / "_jobs" / "z-finish" / "kernel-metadata.json").read_text())
+    assert len(meta["kernel_sources"]) == len(autopilot.JOBS) - 1     # every job's output is attached
+    world.finish_session("z-finish", {})
+    world.sessions["z-finish"][-1]["finish_rc"] = 0
+    assert world.run() == 0 and world.job("z-finish")["state"] == "Done"
+    n = len(world.pushed)
+    assert world.run() == 0 and len(world.pushed) == n
+
+
 def test_newest_progress_file_wins(world):
     world.run()
     newer = json.loads(autopilot.STATUS.read_text())

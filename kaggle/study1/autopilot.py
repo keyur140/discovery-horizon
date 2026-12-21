@@ -14,8 +14,10 @@ jobs that stopped. It checks that the lock is MATCH, that no row is saved twice 
 saved row was lost, and counts the saved rows. With --go it then starts the next sessions:
 up to 5 CPU jobs, and one GPU job at a time (decision D43) within the weekly GPU quota.
 
-A session that saved nothing new is tried once more. After that, or after any failed check,
-the job is left alone, listed under "needs attention", and the exit code is 1.
+When every row is in, it starts the last job, z-finish: merge, blind judges, the registered
+analysis and the report. A session that saved nothing new is tried once more. After that, or
+after any failed check, the job is left alone, listed under "needs attention", and the exit
+code is 1.
 
 It prints row counts only, never an answer or a score, so nobody sees a result before the
 run is complete. The same command is used by hand and by .github/workflows/autopilot.yml.
@@ -29,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "src")]
 from make_jobs import JOBS, USER, write  # noqa: E402
+from merge_runs import plan  # noqa: E402
 
 STATUS = HERE / "status.json"
 LIVE = HERE / "status.live.json"   # the autopilot's last file, fetched from the branch study1-status
@@ -79,42 +82,8 @@ def push(folder, gpu):
 
 # ---------- what must be there, and what is there ----------
 def expected_rows():
-    """Rows each model must produce (multiple-choice rows + open answers), by the same
-    rules as the frozen runner's _has_pending (src/dh/runner.py)."""
-    from dh import prompts
-    from dh.benchmark import check_all, eligible, load_items, load_lexicon
-    from dh.runner import _p, all_conditions, expand_models, load_config
-    from dh.split import select
-    cfgp = str(ROOT / "config" / "study.yaml")
-    cfg, mcfg, _ = load_config(cfgp)
-    items = load_items(_p(cfgp, cfg["items"]))
-    chk = check_all(items, load_lexicon(_p(cfgp, cfg["lexicon"])))
-    valid = select([i for i in items if i.id not in chk["errors"]], "locked", universe=[i.id for i in items])
-    placebo = prompts.placebo_map(valid, int(cfg["run_seed"]))
-    exp = {}
-    for spec in expand_models(mcfg):
-        if not spec.enabled or spec.role == "judge":
-            continue
-        gen = spec.backend != "hf_masked"
-        n = 0
-        for cond in all_conditions(cfg):
-            for it in valid:
-                role = eligible(it, spec.cutoff_year)
-                if role == "excluded" and not (cond == "direct" and cfg.get("given_context_secondary")):
-                    continue
-                if cond != "direct" and role != "foresight":
-                    continue
-                if cond not in ("direct", *prompts.WORDINGS) and not gen:
-                    continue
-                if cond == "cross_field" and not it.raw.get("cross_field_context"):
-                    continue
-                if cond == "cross_field_placebo" and it.id not in placebo:
-                    continue
-                n += 1
-        if gen and cfg.get("open_ended", {}).get("enabled"):
-            n += sum(1 for it in valid if eligible(it, spec.cutoff_year) == "foresight") * cfg["open_ended"].get("samples", 1)
-        exp[spec.id] = n
-    return exp
+    """Rows each model must save (multiple-choice rows + open answers)."""
+    return {m: len(w["rows"]) for m, w in plan().items()}
 
 
 def read_output(folder, job):
@@ -188,7 +157,7 @@ def cycle(work, go):
             active[kind] += 1
             continue
         if state is None:
-            if job != "z-finish":
+            if job != "z-finish" or all(j["state"] == "Done" for j in jobs[:-1]):
                 ready.append((entry, kind, False, False))
             continue
 
@@ -247,7 +216,8 @@ def cycle(work, go):
                 active[kind] += 1
                 entry["state"] = "Running"
                 continue
-            folder = write(work / "_jobs", job, resume=resume, budget=budget,
+            sources = [f"{USER}/dh-study1-{j}" for j in JOBS if j != job] if job == "z-finish" else ()
+            folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget,
                            min_rows={m: n for m, n in entry["rows"].items() if n})
             ok, answer = push(folder, gpu)
             if ok:
@@ -275,7 +245,8 @@ def cycle(work, go):
         if lines:
             print(f"{title}: " + "; ".join(lines))
     if done == total:
-        print("all rows are in: ready for the final step (judges and analysis)")
+        print("every row is in; " + ("the report is ready on Kaggle (job z-finish)" if jobs[-1]["state"] == "Done"
+                                     else "last step: judges and analysis (job z-finish)"))
     return 1 if attention else 0
 
 
