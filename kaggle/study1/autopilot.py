@@ -38,6 +38,7 @@ LIVE = HERE / "status.live.json"   # the autopilot's last file, fetched from the
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job at a time is D43
 SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
+PAUSE_S = 4                        # seconds between Kaggle calls; bursts of calls get blocked for minutes
 STEPS = ("finish", "repack-check")
 LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
          "g2-tw-base": "TypewriterLM-1913 base (7B)",
@@ -46,10 +47,12 @@ LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talk
 
 
 # ---------- Kaggle CLI ----------
-def kaggle(*args, tries=6):
+def kaggle(*args, tries=6, last=[0.0]):
     """Run one Kaggle CLI command; wait and retry when Kaggle limits the request rate."""
     for i in range(tries):
+        time.sleep(max(0.0, last[0] + PAUSE_S - time.time()))
         r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=900)
+        last[0] = time.time()
         text = (r.stdout + r.stderr).strip()
         if "Too Many Requests" not in text and "rate limited" not in text:
             break
