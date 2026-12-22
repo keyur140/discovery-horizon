@@ -14,6 +14,10 @@ jobs that stopped. It checks that the lock is MATCH, that no row is saved twice 
 saved row was lost, and counts the saved rows. With --go it then starts the next sessions:
 up to 5 CPU jobs, and one GPU job at a time (decision D43) within the weekly GPU quota.
 
+Kaggle sometimes refuses downloads for hours ("Too Many Requests"). The saved rows are safe
+there and the next session attaches them itself, so the job is then restarted without the
+check, at most three times in a row; the next download covers all its earlier sessions.
+
 When every row is in, it starts the last job, z-finish: merge, blind judges, the registered
 analysis and the report. A session that saved nothing new is tried once more. After that, or
 after any failed check, the job is left alone, listed under "needs attention", and the exit
@@ -38,7 +42,10 @@ LIVE = HERE / "status.live.json"   # the autopilot's last file, fetched from the
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job at a time is D43
 SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
+SAFE_GPU_H = 3.0                   # GPU session length when Kaggle does not say how much quota is left
+UNCHECKED_MAX = 3                  # restarts in a row without a checked download
 PAUSE_S = 4                        # seconds between Kaggle calls; bursts of calls get blocked for minutes
+LIMITED = 429                      # return code when Kaggle keeps refusing because of its request limit
 STEPS = ("finish", "repack-check")
 LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
          "g2-tw-base": "TypewriterLM-1913 base (7B)",
@@ -47,25 +54,29 @@ LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talk
 
 
 # ---------- Kaggle CLI ----------
-def kaggle(*args, tries=6, last=[0.0]):
-    """Run one Kaggle CLI command; wait and retry when Kaggle limits the request rate."""
+def kaggle(*args, tries=3, last=[0.0]):
+    """Run one Kaggle CLI command. If Kaggle limits the request rate, wait and try twice more."""
     for i in range(tries):
         time.sleep(max(0.0, last[0] + PAUSE_S - time.time()))
         r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=900)
         last[0] = time.time()
         text = (r.stdout + r.stderr).strip()
         if "Too Many Requests" not in text and "rate limited" not in text:
-            break
-        time.sleep(20 * (i + 1))
-    return r.returncode, text
+            return r.returncode, text
+        if i < tries - 1:
+            time.sleep(45 * (i + 1))
+    return LIMITED, text
 
 
 def state_of(job):
-    """RUNNING, QUEUED, COMPLETE, ERROR, CANCEL..., or None when the job was never started."""
+    """RUNNING, QUEUED, COMPLETE, ERROR, CANCEL..., None when the job was never started, or
+    UNKNOWN when Kaggle refuses to say because of its request limit."""
     rc, text = kaggle("kernels", "status", f"{USER}/dh-study1-{job}")
     m = re.search(r"KernelWorkerStatus\.(\w+)", text)
     if m:
         return m.group(1)
+    if rc == LIMITED:
+        return "UNKNOWN"
     if "Cannot access kernel" in text or "404" in text:
         return None
     raise SystemExit(f"Kaggle did not answer for {job}: {text[:300]}")
@@ -144,7 +155,8 @@ def cycle(work, go):
     if state_of("g0-repack") is None:   # this job exists, so no answer means no access
         raise SystemExit("Kaggle refused the login: check KAGGLE_API_TOKEN")
 
-    jobs, attention, ready = [], [], []
+    jobs, attention, ready, notes = [], [], [], []
+    limited, blind = False, set()       # Kaggle refused a download in this cycle; jobs restarted without one
     active = {"cpu": 0, "gpu": 0}
     for job, spec in JOBS.items():
         old, models, kind = before.get(job, {}), models_of(job), "gpu" if spec["gpu"] else "cpu"
@@ -152,7 +164,8 @@ def cycle(work, go):
                  "models": models, "models_done": [m for m in models if m in old.get("models_done", [])],
                  "rows": {m: old.get("rows", {}).get(m, 0) for m in scored_by(job)},
                  "rows_expected": {m: exp.get(m, 0) for m in scored_by(job)},
-                 "state": "Queued", "retries": old.get("retries", 0), "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
+                 "state": "Queued", "retries": old.get("retries", 0), "unchecked": old.get("unchecked", 0),
+                 "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
         jobs.append(entry)
         if len(entry["models_done"]) == len(models):
             entry["state"] = "Done"
@@ -161,6 +174,11 @@ def cycle(work, go):
         if state in ("RUNNING", "QUEUED"):
             entry["state"] = "Running"
             active[kind] += 1
+            continue
+        if state == "UNKNOWN":              # may be running, so its slot stays reserved
+            entry["state"] = old.get("state", "Queued")
+            active[kind] += 1
+            notes.append(f"{job}: state unknown (Kaggle request limit)")
             continue
         if state is None:
             if job != "z-finish" or all(j["state"] == "Done" for j in jobs[:-1]):
@@ -171,7 +189,17 @@ def cycle(work, go):
         folder = work / job
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
-        rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
+        if not limited:
+            rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
+            limited = rc == LIMITED
+        if limited:
+            entry["state"] = "Resuming"
+            if state == "COMPLETE" and job != "z-finish" and entry["unchecked"] < UNCHECKED_MAX:
+                ready.append((entry, kind, True, False))
+                blind.add(job)
+            else:
+                notes.append(f"{job}: waits for its output (Kaggle request limit)")
+            continue
         got = read_output(folder, job)
         known = sum(entry["rows"].values())
         lost = {m: (n, got["rows"].get(m, 0)) for m, n in entry["rows"].items() if got["rows"].get(m, 0) < n}
@@ -183,6 +211,7 @@ def cycle(work, go):
             attention.append(f"{job}: {'; '.join(got['problems']) or f'saved rows are missing (before, now): {lost}'}")
             entry["state"] = "Checking"
             continue
+        entry["unchecked"] = 0
         if not lost:
             entry["rows"] = {m: got["rows"].get(m, 0) for m in scored_by(job)}
             entry["models_done"] = [m for m in models if m in got["finished"] and entry["rows"].get(m, 0) >= exp.get(m, 0)]
@@ -204,7 +233,7 @@ def cycle(work, go):
             ready.append((entry, kind, bool(got["sessions"]) or known > 0, not progressed))
 
     # Start the next sessions, in job order.
-    started, notes = [], []
+    started = []
     if go and ready:
         hours = gpu_hours_left()
         for entry, kind, resume, is_retry in ready:
@@ -212,24 +241,29 @@ def cycle(work, go):
             if active[kind] >= (GPU_MAX if gpu else CPU_MAX):
                 continue
             budget = SESSION_H
-            if gpu and hours is not None:
+            if gpu and hours is None:
+                budget = SAFE_GPU_H
+            elif gpu:
                 budget = min(SESSION_H, hours - 0.4)
                 if budget < MIN_GPU_H:
                     notes.append(f"GPU: {hours:.1f} h of the weekly quota left, waiting for the reset")
                     active[kind] = GPU_MAX
                     continue
-            if state_of(job) in ("RUNNING", "QUEUED"):   # started by someone else meanwhile
+            if state_of(job) in ("RUNNING", "QUEUED", "UNKNOWN"):   # started by someone else meanwhile
                 active[kind] += 1
                 entry["state"] = "Running"
                 continue
             sources = [f"{USER}/dh-study1-{j}" for j in JOBS if j != job] if job == "z-finish" else ()
-            folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget,
-                           min_rows={m: n for m, n in entry["rows"].items() if n})
+            known = {m: n for m, n in entry["rows"].items() if n}
+            if job in blind and not known:   # an ended session saved at least one row of the first model
+                known = {entry["models"][0]: 1}
+            folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget, min_rows=known)
             ok, answer = push(folder, gpu)
             if ok:
                 active[kind] += 1
                 entry["state"], entry["retries"] = "Running", entry["retries"] + 1 if is_retry else 0
-                started.append(f"{job} ({budget:.1f} h)")
+                entry["unchecked"] += job in blind
+                started.append(f"{job} ({budget:.1f} h{', output not checked yet' if job in blind else ''})")
             else:
                 notes.append(f"{job}: {answer}")
                 if "session count" in answer or "quota" in answer:

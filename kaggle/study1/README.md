@@ -36,6 +36,10 @@ free for a public repository. The rules it follows:
 - up to 5 CPU sessions, and one GPU job at a time (decision D43), inside the weekly GPU quota;
 - a job is restarted only if its lock is MATCH, no row is saved twice and no saved row is lost;
 - a session that saved nothing new is tried once more, then left for a person to check;
+- if Kaggle refuses downloads for a while ("Too Many Requests"), a finished session is
+  continued without that check, at most three times in a row. No row is at risk: the session
+  itself stops if the last checked rows are not all there, and the next download is checked
+  in full;
 - it counts rows and never reads or prints an answer or a score, so the run stays blind.
 
 It needs one repository secret, `KAGGLE_API_TOKEN` (Settings → Secrets and variables →

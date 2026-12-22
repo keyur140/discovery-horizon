@@ -26,6 +26,7 @@ class FakeKaggle:
     def __init__(self, exp):
         self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
         self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
+        self.limited, self.downloads = False, 0
 
     def finish_session(self, job, rows, state="COMPLETE", twice=0):
         """End the running session of `job` with `rows` = {model: total saved rows}."""
@@ -39,7 +40,10 @@ class FakeKaggle:
                 "rows_start": start, "rows_end": self.rows[job]})
         self.twice = twice
 
-    def __call__(self, *args, tries=6):
+    def __call__(self, *args):
+        if self.limited and args[1:2] != ("push",) and args[1:2] != ("status",):
+            self.downloads += args[1:2] == ("output",)
+            return autopilot.LIMITED, "429 Client Error: Too Many Requests"
         if args[0] == "quota":
             return 0, f"resource,used,remaining,total,refreshAt\nGPU,1.00h,{self.quota:.2f}h,30.00h,x\nTPU,0.00h,20.00h,20.00h,x"
         if args[1] == "push":
@@ -182,6 +186,32 @@ def test_final_job_starts_when_every_row_is_in(world):
     assert world.run() == 0 and world.job("z-finish")["state"] == "Done"
     n = len(world.pushed)
     assert world.run() == 0 and len(world.pushed) == n
+
+
+def test_request_limit_does_not_stop_the_run(world):
+    world.run()
+    m, c01 = "talkie-1930-13b-base", autopilot.JOBS[ALL_CPU[0]]["group"]
+    world.finish_session("g1-talkie1930", {m: 4})
+    world.run()
+    world.finish_session("g1-talkie1930", {m: 6})
+    world.finish_session(ALL_CPU[0], {c01[0]: 3})
+    world.limited = True
+    for _ in range(4):                                        # only looking does not use up the restarts
+        world.run(go=False)
+    world.downloads = 0
+    assert world.run() == 0 and world.downloads == 1          # one refusal is enough for a cycle
+    assert world.pushed[-2:] == [("g1-talkie1930", True, 3.0, {m: 4}),          # guard: last rows that were checked
+                                 (ALL_CPU[0], True, 11.3, {c01[0]: 1})]         # never checked: at least one row
+    for _ in range(4):
+        world.finish_session("g1-talkie1930", {m: 7})
+        assert world.run() == 0
+    assert [p[0] for p in world.pushed].count("g1-talkie1930") == 5             # start, resume, then 3 unchecked
+    assert world.pushed[-1][0] == "g2-tw-base"                                  # the GPU does not wait with it
+    world.limited = False
+    world.finish_session("g2-tw-base", {"typewriter-1913-7b-base": 2})
+    assert world.run() == 0
+    assert world.job("g1-talkie1930")["rows"] == {m: 7} and world.job("g1-talkie1930")["unchecked"] == 0
+    assert world.pushed[-1] == ("g1-talkie1930", True, 11.3, {m: 7})
 
 
 def test_newest_progress_file_wins(world):

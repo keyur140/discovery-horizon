@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "22 Dec 2026, 00:02 UTC",
- "updated_utc": "2026-12-22T00:02:07Z",
+ "updated": "22 Dec 2026, 14:26 UTC",
+ "updated_utc": "2026-12-22T14:26:50Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -17,6 +17,7 @@
    "rows_expected": {},
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -36,6 +37,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -53,6 +55,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -85,6 +88,7 @@
    },
    "state": "Queued",
    "retries": 0,
+   "unchecked": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -108,6 +112,7 @@
    },
    "state": "Queued",
    "retries": 0,
+   "unchecked": 0,
    "hw": "2\u00d7 T4 GPU"
   },
   {
@@ -143,6 +148,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -178,6 +184,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -213,6 +220,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -248,6 +256,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -283,6 +292,7 @@
    },
    "state": "Done",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -312,6 +322,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "CPU"
   },
   {
@@ -341,6 +352,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "CPU"
   },
   {
@@ -370,6 +382,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "CPU"
   },
   {
@@ -399,6 +412,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "CPU"
   },
   {
@@ -428,6 +442,7 @@
    },
    "state": "Running",
    "retries": 0,
+   "unchecked": 1,
    "hw": "CPU"
   },
   {
@@ -457,6 +472,7 @@
    },
    "state": "Queued",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -483,6 +499,7 @@
    },
    "state": "Queued",
    "retries": 0,
+   "unchecked": 0,
    "hw": "CPU"
   },
   {
@@ -496,6 +513,7 @@
    "rows_expected": {},
    "state": "Queued",
    "retries": 0,
+   "unchecked": 0,
    "hw": "2\u00d7 T4 GPU"
   }
  ]
