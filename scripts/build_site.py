@@ -9,6 +9,8 @@ exploratory pilot charts and the lock fingerprints.
 
     python scripts/build_site.py [OUT_DIR]          # default _site
 
+When the confirmatory results exist it also builds results.html (scripts/build_results.py).
+
 Reads only files in the repository (standard library only, so CI needs no installs):
   prereg/lock.json                      lock fingerprints
   kaggle/study1/status.json             progress of the confirmatory run
@@ -78,6 +80,11 @@ def _num(x):
         return None
 
 
+def sig(p):
+    p = _num(p)
+    return p is not None and p < ALPHA
+
+
 def fmt_p(p):
     p = _num(p)
     if p is None:
@@ -93,7 +100,7 @@ def verdicts(res):
     excluded = set(res.get("excluded_models") or [])
     h5 = res.get("H5_hindsight_vs_foresight") or {}
     inf5 = {m: r for m, r in h5.items() if m not in excluded}
-    n5 = sum(1 for r in inf5.values() if (_num(r.get("p")) or 1) < ALPHA)
+    n5 = sum(sig(r.get("p")) for r in inf5.values())
     v["H5"] = ("Supported" if n5 else "Not supported",
                f"Hindsight beat foresight (p < .05) for {n5} of {len(inf5)} informative models.")
     comb = res.get("H1_combined_rule") or {}
@@ -102,15 +109,15 @@ def verdicts(res):
         v["H1"] = ("Supported", "Combined foresight rule met by: " + ", ".join(yes) + ".")
     else:
         h1 = res.get("H1_p_holm") or {}
-        sig = [m for m, p in h1.items() if (_num(p) or 1) < ALPHA]
+        above = [m for m, p in h1.items() if sig(p)]
         tost = res.get("equivalence_tost") or {}
         eq = [m for m, r in tost.items() if r.get("equivalent_to_chance")]
         txt = "No model met the combined rule."
-        if sig:
-            txt += f" Above chance on H1 alone (not beyond cues or H5): {', '.join(sig)}."
+        if above:
+            txt += f" Above chance on H1 alone (not beyond cues or H5): {', '.join(above)}."
         if eq:
             txt += f" Equivalent to chance (TOST): {len(eq)} models."
-        v["H1"] = ("Not supported" if eq or not sig else "Inconclusive", txt)
+        v["H1"] = ("Not supported" if eq or not above else "Inconclusive", txt)
     g = res.get("H2_pooled_gee") or {}
     b, p = _num((g.get("params") or {}).get("lead")), _num((g.get("pvalues") or {}).get("lead"))
     if b is None or p is None:
@@ -320,7 +327,7 @@ def page(out):
 
     ladder = "".join(f'<li><b>{E(a)}</b><span>{E(b)}</span><span>{E(c)}</span><em>{E(d)}</em></li>' for a, b, c, d in MODELS)
     aff = " · ".join(AUTHOR["affiliations"])
-    results_link = (f'<a class="btn" href="{REPO}/blob/main/runs/study1/analysis/report.md">Full results report</a>' if res else "")
+    results_link = '<a class="btn" href="results.html">See the results</a>' if res else ""
 
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -448,3 +455,6 @@ if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "_site")
     out.mkdir(parents=True, exist_ok=True)
     print(page(out))
+    if (ROOT / "runs" / "study1" / "analysis" / "results.json").exists():
+        from build_results import build
+        print(build(ROOT / "runs" / "study1", out / "results.html"))

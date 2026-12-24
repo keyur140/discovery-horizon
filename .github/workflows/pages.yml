@@ -6,7 +6,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["scripts/build_site.py", "kaggle/study1/status.json", "runs/study1/analysis/**", "docs/figures/**", "prereg/lock.json", ".github/workflows/pages.yml"]
+    paths: ["scripts/build_site.py", "scripts/build_results.py", "kaggle/study1/status.json", "runs/study1/analysis/**", "docs/figures/**", "prereg/lock.json", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
