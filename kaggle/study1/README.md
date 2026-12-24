@@ -25,16 +25,20 @@ package (`discovery-horizon-side`), with the same frozen command and the same se
 saves GPU quota and changes nothing in what is scored.
 
 **Files.** `make_jobs.py` writes one Kaggle kernel per job from `job_template.py`.
-`autopilot.py` runs one cycle: it checks every job, downloads what stopped, counts the saved
-rows into `status.json` (shown on the [live page](https://keyur140.github.io/discovery-horizon/))
-and starts the next sessions.
+`autopilot.py` runs one cycle: it checks every job that stopped, counts the saved rows into
+`status.json` (shown on the [live page](https://keyur140.github.io/discovery-horizon/)) and
+starts the next sessions.
 
 **Autopilot.** Kaggle stops every session at 12 hours, so the run needs a restart twice a day.
 `.github/workflows/autopilot.yml` runs `autopilot.py --go` every two hours on GitHub, which is
 free for a public repository. The rules it follows:
 
 - up to 5 CPU sessions, and one GPU job at a time (decision D43), inside the weekly GPU quota;
-- a job is restarted only if its lock is MATCH, no row is saved twice and no saved row is lost;
+- a job is restarted only after its last session was checked: lock MATCH, no saved row lost.
+  This comes from the record at the end of the session's log;
+- when a job is complete, all its files are downloaded and checked line by line, so that no row
+  is there twice. Kaggle sometimes refuses downloads for days ("Too Many Requests"), but not
+  logs: the run then goes on, and the download is tried again in every cycle;
 - a session that saved nothing new is tried once more, then left for a person to check;
 - it counts rows and never reads or prints an answer or a score, so the run stays blind.
 

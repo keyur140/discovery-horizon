@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "21 Dec 2026, 23:51 UTC",
- "updated_utc": "2026-12-21T23:51:27Z",
+ "updated": "24 Dec 2026, 13:17 UTC",
+ "updated_utc": "2026-12-24T13:17:41Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -15,6 +15,7 @@
    ],
    "rows": {},
    "rows_expected": {},
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
@@ -34,6 +35,7 @@
    "rows_expected": {
     "talkie-1930-13b-base": 1631
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
@@ -46,12 +48,13 @@
    ],
    "models_done": [],
    "rows": {
-    "typewriter-1913-7b-base": 0
+    "typewriter-1913-7b-base": 1092
    },
    "rows_expected": {
     "typewriter-1913-7b-base": 1796
    },
-   "state": "Running",
+   "files_checked": false,
+   "state": "Resuming",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
@@ -83,6 +86,7 @@
     "chatterbox-1899-1.2b": 1353,
     "chatterbox-1899-2.7b": 1353
    },
+   "files_checked": false,
    "state": "Queued",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
@@ -106,6 +110,7 @@
     "qwen2.5-7b-modern": 806,
     "talkie-web-13b-base": 806
    },
+   "files_checked": false,
    "state": "Queued",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
@@ -141,6 +146,7 @@
     "storieslm-1903": 1034,
     "storieslm-1904": 1026
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -176,6 +182,7 @@
     "storieslm-1908": 990,
     "storieslm-1909": 972
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -211,6 +218,7 @@
     "storieslm-1913": 1202,
     "storieslm-1914": 1202
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -246,6 +254,7 @@
     "storieslm-1918": 1166,
     "storieslm-1919": 1166
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -281,6 +290,7 @@
     "storieslm-1923": 1136,
     "storieslm-1924": 1136
    },
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -295,12 +305,16 @@
     "storieslm-1928",
     "storieslm-1929"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1925",
+    "storieslm-1926",
+    "storieslm-1927"
+   ],
    "rows": {
-    "storieslm-1925": 1008,
-    "storieslm-1926": 0,
-    "storieslm-1927": 0,
-    "storieslm-1928": 0,
+    "storieslm-1925": 1130,
+    "storieslm-1926": 1124,
+    "storieslm-1927": 1118,
+    "storieslm-1928": 365,
     "storieslm-1929": 0
    },
    "rows_expected": {
@@ -310,6 +324,7 @@
     "storieslm-1928": 1114,
     "storieslm-1929": 1108
    },
+   "files_checked": false,
    "state": "Running",
    "retries": 0,
    "hw": "CPU"
@@ -324,12 +339,16 @@
     "storieslm-1933",
     "storieslm-1934"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1930",
+    "storieslm-1931",
+    "storieslm-1932"
+   ],
    "rows": {
-    "storieslm-1930": 841,
-    "storieslm-1931": 0,
-    "storieslm-1932": 0,
-    "storieslm-1933": 0,
+    "storieslm-1930": 1136,
+    "storieslm-1931": 1112,
+    "storieslm-1932": 1112,
+    "storieslm-1933": 594,
     "storieslm-1934": 0
    },
    "rows_expected": {
@@ -339,6 +358,7 @@
     "storieslm-1933": 1096,
     "storieslm-1934": 1082
    },
+   "files_checked": false,
    "state": "Running",
    "retries": 0,
    "hw": "CPU"
@@ -353,12 +373,16 @@
     "storieslm-1938",
     "storieslm-1939"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1935",
+    "storieslm-1936",
+    "storieslm-1937"
+   ],
    "rows": {
-    "storieslm-1935": 773,
-    "storieslm-1936": 0,
-    "storieslm-1937": 0,
-    "storieslm-1938": 0,
+    "storieslm-1935": 1080,
+    "storieslm-1936": 1078,
+    "storieslm-1937": 1068,
+    "storieslm-1938": 243,
     "storieslm-1939": 0
    },
    "rows_expected": {
@@ -368,6 +392,7 @@
     "storieslm-1938": 1062,
     "storieslm-1939": 1052
    },
+   "files_checked": false,
    "state": "Running",
    "retries": 0,
    "hw": "CPU"
@@ -382,11 +407,14 @@
     "storieslm-1943",
     "storieslm-1944"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1940",
+    "storieslm-1941"
+   ],
    "rows": {
-    "storieslm-1940": 0,
-    "storieslm-1941": 0,
-    "storieslm-1942": 0,
+    "storieslm-1940": 1046,
+    "storieslm-1941": 1038,
+    "storieslm-1942": 750,
     "storieslm-1943": 0,
     "storieslm-1944": 0
    },
@@ -397,6 +425,7 @@
     "storieslm-1943": 1020,
     "storieslm-1944": 1012
    },
+   "files_checked": false,
    "state": "Running",
    "retries": 0,
    "hw": "CPU"
@@ -411,11 +440,14 @@
     "storieslm-1948",
     "storieslm-1949"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1945",
+    "storieslm-1946"
+   ],
    "rows": {
-    "storieslm-1945": 0,
-    "storieslm-1946": 0,
-    "storieslm-1947": 0,
+    "storieslm-1945": 1006,
+    "storieslm-1946": 1014,
+    "storieslm-1947": 480,
     "storieslm-1948": 0,
     "storieslm-1949": 0
    },
@@ -426,6 +458,7 @@
     "storieslm-1948": 970,
     "storieslm-1949": 954
    },
+   "files_checked": false,
    "state": "Running",
    "retries": 0,
    "hw": "CPU"
@@ -455,6 +488,7 @@
     "storieslm-1953": 920,
     "storieslm-1954": 906
    },
+   "files_checked": false,
    "state": "Queued",
    "retries": 0,
    "hw": "CPU"
@@ -481,6 +515,7 @@
     "storieslm-1957": 878,
     "storieslm-1958": 880
    },
+   "files_checked": false,
    "state": "Queued",
    "retries": 0,
    "hw": "CPU"
@@ -494,6 +529,7 @@
    "models_done": [],
    "rows": {},
    "rows_expected": {},
+   "files_checked": false,
    "state": "Queued",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"

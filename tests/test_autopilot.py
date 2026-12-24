@@ -26,6 +26,7 @@ class FakeKaggle:
     def __init__(self, exp):
         self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
         self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
+        self.limited, self.downloads, self.logs = False, [], True
 
     def finish_session(self, job, rows, state="COMPLETE", twice=0):
         """End the running session of `job` with `rows` = {model: total saved rows}."""
@@ -34,12 +35,16 @@ class FakeKaggle:
         if state == "COMPLETE":
             self.rows[job] = {**start, **rows}
             self.sessions.setdefault(job, []).append({
-                "started_utc": f"2026-12-22T{len(self.sessions.get(job, [])):02d}:00:00Z", "lock": self.lock,
+                "job": job, "started_utc": f"2026-12-22T{len(self.sessions.get(job, [])):02d}:00:00Z", "lock": self.lock,
                 "models": {m: {"rc": 0 if n >= self.exp[m] else "timeout"} for m, n in self.rows[job].items()},
                 "rows_start": start, "rows_end": self.rows[job]})
         self.twice = twice
 
-    def __call__(self, *args, tries=6):
+    def __call__(self, *args):
+        if args[1] == "output":
+            self.downloads.append(args[2].split("dh-study1-")[1])
+        if self.limited and args[1] in ("output", "-v"):          # what Kaggle refused on 22-24 Dec 2026
+            return autopilot.LIMITED, "429 Client Error: Too Many Requests"
         if args[0] == "quota":
             return 0, f"resource,used,remaining,total,refreshAt\nGPU,1.00h,{self.quota:.2f}h,30.00h,x\nTPU,0.00h,20.00h,20.00h,x"
         if args[1] == "push":
@@ -58,6 +63,9 @@ class FakeKaggle:
         if args[1] == "status":
             s = self.state.get(job)
             return (0, f'x has status "KernelWorkerStatus.{s}"') if s else (1, f"Cannot access kernel '{job}'")
+        if args[1] == "logs":
+            last = self.sessions[job][-1] if self.logs and self.state[job] == "COMPLETE" else {}
+            return 0, "restored rows\n" + json.dumps(last, indent=1) + "\n[NbConvertApp] Writing 1 bytes"
         if args[1] == "output":
             run = Path(args[args.index("-p") + 1]) / "discovery-horizon" / "runs"
             (run / "study1" / "raw").mkdir(parents=True)
@@ -83,7 +91,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(autopilot, "STATUS", tmp_path / "status.json")
     monkeypatch.setattr(autopilot, "LIVE", tmp_path / "status.live.json")
     monkeypatch.setattr(autopilot.time, "sleep", lambda s: None)
-    done = [{"job": "g0-repack", "models": ["repack-check"], "models_done": ["repack-check"], "rows": {}}]
+    done = [{"job": "g0-repack", "models": ["repack-check"], "models_done": ["repack-check"], "rows": {}, "state": "Done"}]
     (tmp_path / "status.json").write_text(json.dumps({"started": "2026-12-15T01:15Z", "jobs": done}))
     k.run = lambda go=True: autopilot.cycle(tmp_path / "out", go)
     k.job = lambda job: next(j for j in json.loads((tmp_path / "status.json").read_text())["jobs"] if j["job"] == job)
@@ -136,22 +144,24 @@ def test_error_after_progress_keeps_the_known_rows(world):
     assert world.pushed[-1] == ("g1-talkie1930", True, 11.3, {m: 6}) and world.job("g1-talkie1930")["rows"] == {m: 6}
 
 
+@pytest.mark.parametrize("logs", [True, False])
 @pytest.mark.parametrize("fault", ["duplicate", "lost", "lock", "cancel"])
-def test_failed_checks_stop_the_job(world, fault):
+def test_failed_checks_stop_the_job(world, fault, logs):
     world.run()
     m = "talkie-1930-13b-base"
     world.finish_session("g1-talkie1930", {m: 6})
     world.run()
-    n = len(world.pushed)
+    n, world.logs = len(world.pushed), logs
     if fault == "lost":
         world.rows["g1-talkie1930"] = {m: 3}
     if fault == "lock":
         world.lock = {"status": "DEVIATION", "lock_sha256": "x"}
-    world.finish_session("g1-talkie1930", {m: 3 if fault == "lost" else 8}, twice=2 * (fault == "duplicate"),
+    world.finish_session("g1-talkie1930", {m: {"lost": 3, "duplicate": 10}.get(fault, 8)}, twice=2 * (fault == "duplicate"),
                          state="CANCEL_ACKNOWLEDGED" if fault == "cancel" else "COMPLETE")
-    assert world.run() == 1
-    assert "g1-talkie1930" not in [p[0] for p in world.pushed[n:]]
-    assert world.job("g1-talkie1930")["state"] == "Checking"
+    for _ in range(2):
+        assert world.run() == 1
+        assert "g1-talkie1930" not in [p[0] for p in world.pushed[n:]]
+        assert world.job("g1-talkie1930")["state"] == "Checking"
 
 
 def test_gpu_quota_sets_the_session_length(world):
@@ -182,6 +192,48 @@ def test_final_job_starts_when_every_row_is_in(world):
     assert world.run() == 0 and world.job("z-finish")["state"] == "Done"
     n = len(world.pushed)
     assert world.run() == 0 and len(world.pushed) == n
+
+
+def test_files_are_downloaded_once_when_a_job_is_complete(world):
+    world.run()
+    m = "talkie-1930-13b-base"
+    world.finish_session("g1-talkie1930", {m: 4})
+    world.run()
+    assert world.downloads == []                                # the log is enough to go on
+    world.finish_session("g1-talkie1930", {m: 10})
+    for _ in range(3):
+        assert world.run() == 0
+    assert world.downloads == ["g1-talkie1930"] and world.job("g1-talkie1930")["files_checked"]
+
+
+def test_refused_downloads_do_not_stop_the_run(world):
+    world.run()
+    m, c01, c02 = "talkie-1930-13b-base", *(autopilot.JOBS[j]["group"] for j in ALL_CPU[:2])
+    world.limited = True
+    world.finish_session("g1-talkie1930", {m: 4})
+    for j, group in zip(ALL_CPU, (c01, c02)):
+        world.finish_session(j, {x: 10 for x in group})
+    assert world.run() == 0
+    assert world.pushed[-3:] == [("g1-talkie1930", True, 3.0, {m: 4}),      # quota unknown: a short GPU session
+                                 (ALL_CPU[5], False, 11.3, {}), (ALL_CPU[6], False, 11.3, {})]
+    assert world.downloads == [ALL_CPU[0]]                      # one refusal is enough for a cycle
+    assert world.job(ALL_CPU[1])["state"] == "Done" and not world.job(ALL_CPU[1])["files_checked"]
+    n, world.limited = len(world.pushed), False
+    assert world.run() == 0 and len(world.pushed) == n          # now the files are checked, nothing is started again
+    assert all(world.job(j)["state"] == "Done" and world.job(j)["files_checked"] for j in ALL_CPU[:2])
+
+
+def test_without_log_and_files_a_job_waits(world):
+    world.run()
+    m = "talkie-1930-13b-base"
+    world.finish_session("g1-talkie1930", {m: 4})
+    world.limited, world.logs, n = True, False, len(world.pushed)
+    assert world.run() == 0 and [p[0] for p in world.pushed[n:]] == ["g2-tw-base"]
+    world.finish_session("g2-tw-base", {}, state="ERROR")       # a crashed session is tried once more all the same
+    assert world.run() == 0 and world.pushed[-1][0] == "g2-tw-base"
+    world.finish_session("g2-tw-base", {}, state="ERROR")
+    world.limited = False
+    assert world.run() == 1 and world.pushed[-1] == ("g1-talkie1930", True, 11.3, {m: 4})
 
 
 def test_newest_progress_file_wins(world):
