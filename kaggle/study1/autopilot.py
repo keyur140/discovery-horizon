@@ -8,6 +8,7 @@
 
     python kaggle/study1/autopilot.py WORK_DIR         look only: check the jobs, write status.json
     python kaggle/study1/autopilot.py WORK_DIR --go    the same, then start the next sessions
+                                      [--gpu-hours H]  GPU hours left this week, if Kaggle refuses to say
 
 A cycle asks Kaggle for the state of every unfinished job. The log of an ended session closes
 with the session's own record: the cycle checks that the lock is MATCH and that no saved row
@@ -25,7 +26,7 @@ It prints row counts only, never an answer or a score, so nobody sees a result b
 run is complete. The same command is used by hand and by .github/workflows/autopilot.yml.
 Needs the Kaggle CLI (2.2.5) and KAGGLE_API_TOKEN.
 """
-import glob, json, re, shutil, subprocess, sys, time
+import argparse, glob, json, re, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,9 +46,8 @@ PAUSE_S = 4                        # seconds between Kaggle calls; bursts of cal
 LIMITED = 429                      # return code when Kaggle keeps refusing because of its request limit
 STEPS = ("finish", "repack-check")
 LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
-         "g2-tw-base": "TypewriterLM-1913 base (7B)",
-         "g3-tw-sft": "TypewriterLM-1913 SFT (7B), TimeCapsule, Mr. Chatterbox",
-         "g4-controls": "Modern controls (7B, 13B)", "z-finish": "Blind judges + analysis"}
+         "g2-tw-base": "TypewriterLM-1913, TimeCapsule, Mr. Chatterbox, modern controls (up to 7B)",
+         "g3-talkie-web": "talkie-web, the matched modern control (13B)", "z-finish": "Blind judges + analysis"}
 
 
 # ---------- Kaggle CLI ----------
@@ -162,7 +162,7 @@ def read_files(folder, job, state):
 
 
 def scored_by(job):
-    return JOBS[job]["group"] + JOBS[job].get("side", [])
+    return JOBS[job]["group"]
 
 
 def models_of(job):
@@ -176,7 +176,7 @@ def last_status():
 
 
 # ---------- one cycle ----------
-def cycle(work, go):
+def cycle(work, go, gpu_hours=None):
     work = Path(work)
     exp = expected_rows()
     prev = last_status()
@@ -262,6 +262,7 @@ def cycle(work, go):
     started = []
     if go and ready:
         hours = gpu_hours_left()
+        hours = gpu_hours if hours is None else hours
         for entry, kind, resume, is_retry in ready:
             job, gpu = entry["job"], kind == "gpu"
             if active[kind] >= (GPU_MAX if gpu else CPU_MAX):
@@ -314,7 +315,9 @@ def cycle(work, go):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--go"]
-    if len(args) != 1:
-        raise SystemExit(__doc__)
-    sys.exit(cycle(args[0], "--go" in sys.argv))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("work_dir")
+    ap.add_argument("--go", action="store_true")
+    ap.add_argument("--gpu-hours", type=float)
+    a = ap.parse_args()
+    sys.exit(cycle(a.work_dir, a.go, a.gpu_hours))

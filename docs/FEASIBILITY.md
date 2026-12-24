@@ -68,3 +68,10 @@ need about 75 GPU-hours (talkie-1930 about 21), that is about three weeks of Kag
 quota, run one model per session and resumed across sessions. The StoriesLM models can
 run on CPU kernels in parallel with the GPU queue. This scaling is an upper bound: the
 reasoning aids and re-worded prompts run on foresight items only.
+
+**Measured in the confirmatory run (`study1`, Dec 2026).** The lettered scoring asks every
+question in four orders, so the plain mode is slower than in the pilot. On Kaggle's 2× T4:
+talkie-1930 13B took 28 GPU-hours for all of its 1,631 rows, about 49 seconds per question in
+the plain mode; TypewriterLM 7B takes about 31 seconds per question in the plain mode and 100
+with the debate. On a Kaggle CPU (4 cores) one StoriesLM year takes about 15 hours. Models of up
+to 7B are scored two at a time, one per GPU (`kaggle/study1/README.md`).

@@ -174,6 +174,16 @@ def test_gpu_quota_sets_the_session_length(world):
     assert world.run() == 0 and len(world.pushed) == n     # waits for the weekly reset
 
 
+def test_gpu_hours_given_by_hand_count_when_kaggle_is_silent(world):
+    world.limited = True
+    assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=9.0) == 0
+    assert world.pushed[0] == ("g1-talkie1930", False, 8.6, {})
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 5})
+    world.limited, world.quota = False, 5.0                # Kaggle's own answer always wins
+    assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=30.0) == 0
+    assert world.pushed[-1][:3] == ("g1-talkie1930", True, 4.6)
+
+
 def test_final_job_starts_when_every_row_is_in(world):
     world.quota = 30.0
     for _ in range(40):

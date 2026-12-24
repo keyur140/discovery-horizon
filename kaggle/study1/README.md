@@ -6,23 +6,27 @@
 
 The confirmatory run scores every enabled model on the **806 locked questions** with the
 frozen package (v0.6.0, lock `b8912cda…`, [OSF aevj8](https://osf.io/aevj8/)). It needs
-about 75 GPU-hours, more than one free Kaggle session (12 hours), so it is split into jobs.
+about 90 GPU-hours, more than one free Kaggle session (12 hours), so it is split into jobs.
 Nothing here changes what is scored: every job calls the frozen `python -m dh run`, which
 refuses to start unless the lock matches, and each job also checks the lock itself first.
 
 | Job | Hardware | Models |
 |---|---|---|
 | `g1-talkie1930` | 2× T4 | talkie repack check (prereg 5.3), then talkie-1930 13B |
-| `g2-tw-base` | 2× T4 | TypewriterLM-1913 base |
-| `g3-tw-sft` | 2× T4 | TypewriterLM-1913 SFT and, next to it, TimeCapsule-1875 and Mr. Chatterbox 345M to 2.7B |
-| `g4-controls` | 2× T4 | OLMo-2 7B, Qwen2.5 7B, talkie-web 13B |
+| `g2-tw-base` | 2× T4, two models at a time | TypewriterLM-1913 base and SFT, OLMo-2 7B, Qwen2.5 7B, TimeCapsule-1875, Mr. Chatterbox 345M to 2.7B |
+| `g3-talkie-web` | 2× T4 | talkie-web 13B |
 | `c01` … `c12` | CPU | StoriesLM-v2, 5 years per job (1900 to 1958), float32 as in the pilot |
 | `z-finish` | 2× T4 | merged run: blind judges, analysis, report, manifest |
 
-A large model is split over the two GPUs, which take turns, so half of each GPU is idle. The
-job `g3-tw-sft` uses that: the five small models run at the same time in a second copy of the
-package (`discovery-horizon-side`), with the same frozen command and the same settings. This
-saves GPU quota and changes nothing in what is scored.
+**Two models at a time.** A 13B model needs both GPUs. They take turns, so half of each one is
+idle. Every other model fits on one GPU, so the job `g2-tw-base` scores two models at the same
+time, one per GPU, each in its own copy of the package (`discovery-horizon` and
+`discovery-horizon-side`). This saves about 18 hours of the free GPU quota. `one_gpu.py` starts
+the same frozen `python -m dh run` and lets the model library fill 98% of a GPU instead of 90%,
+so that a whole 7B model fits. That changes where the weights are stored, not what is scored.
+The job checks this first: it scores four questions again that were already scored with two
+GPUs, and every number must be the same. If one differs, the job goes on with both GPUs for one
+model, as before. If a model runs out of memory, it goes on with the library's own setting.
 
 **Files.** `make_jobs.py` writes one Kaggle kernel per job from `job_template.py`.
 `autopilot.py` runs one cycle: it checks every job that stopped, counts the saved rows into
@@ -50,6 +54,12 @@ workflow in the Actions tab. Its progress file is kept on the branch `study1-sta
 python kaggle/study1/autopilot.py WORK_DIR         # look only
 python kaggle/study1/autopilot.py WORK_DIR --go    # also start the next sessions
 ```
+
+When Kaggle refuses to say how much GPU quota is left, a GPU session gets only 3 hours. Add
+`--gpu-hours H` if you know the number.
+
+While a session runs, its log shows the saved row counts and the use of the GPUs every 15
+minutes: `kaggle kernels logs keyurpatel26/dh-study1-<job> -f`.
 
 **Package.** Private Kaggle dataset `discovery-horizon-study1`: `git archive` of `main` at
 `b2cce04` without `runs/`, zip SHA-256

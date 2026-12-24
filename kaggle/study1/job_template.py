@@ -17,7 +17,7 @@ import glob, hashlib, json, os, shutil, subprocess, sys, threading, time
 
 JOB = "@@JOB@@"                 # kernel slug suffix
 GROUP = @@GROUP@@               # model ids, in order
-SIDE = @@SIDE@@                 # small models scored at the same time in a second copy of the package
+LANES = @@LANES@@               # every model fits on one GPU: score two at a time, one per GPU
 TALKIE_CHECK = @@TALKIE@@       # run scripts/check_talkie_repack.py first (prereg 5.3)
 FINISH = @@FINISH@@             # judges + analysis on the merged run (no model scoring)
 TOOLS = @@TOOLS@@               # helper scripts added after the freeze (not locked), written into scripts/
@@ -27,8 +27,11 @@ RUN = "study1"
 LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 PINS = "transformers==5.20.2 accelerate==1.15.0"   # same GPU stack as the pilot (pilot-all/environment.json)
 BUDGET_H = @@BUDGET@@                 # stop cleanly before Kaggle's 12 h limit (or the weekly GPU quota)
+MIN_LEFT_S = 600                # do not start a model with less time than this
+PAUSE_S, HEARTBEAT_S = 60, 900  # wait after a crash; print the row counts this often
 W = "/kaggle/working/discovery-horizon"
-FOLDERS = [W, W + "-side"] if SIDE else [W]
+FOLDERS = [W, W + "-side"] if LANES else [W]    # each lane has its own copy of the package
+ONE_GPU = W + "/kaggle/study1/one_gpu.py"       # the frozen `python -m dh` with a whole model on one GPU
 T0 = time.time()
 
 
@@ -91,7 +94,7 @@ if not os.path.exists(W):
                         ignore=shutil.ignore_patterns("runs"))
 os.chdir(W)
 os.makedirs("runs", exist_ok=True)
-if SIDE and not os.path.exists(FOLDERS[1]):
+if LANES and not os.path.exists(FOLDERS[1]):
     shutil.copytree(W, FOLDERS[1])
 os.environ["PYTHONPATH"] = W + "/src"
 zip_sha = hashlib.sha256(open(zips[0], "rb").read()).hexdigest() if zips else None
@@ -131,7 +134,7 @@ print(lock.stdout, lock.stderr, flush=True)
 lock = json.loads(lock.stdout.strip().splitlines()[-1])
 assert lock["status"] == "MATCH" and lock["lock_sha256"] == LOCK_SHA, lock
 
-session = {"job": JOB, "group": GROUP + SIDE, "side": SIDE, "finish": FINISH, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+session = {"job": JOB, "group": GROUP, "lanes": LANES, "finish": FINISH, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "package_zip": os.path.basename(zips[0]) if zips else None, "package_zip_sha256": zip_sha, "package_zip_sha256_published": zip_sha_published,
            "lock": lock, "pins": PINS, "budget_h": BUDGET_H, "half_lines_dropped": half_lines, "models": {}}
 log = f"{W}/runs/{RUN}_sessions/{JOB}_console.log"
@@ -158,35 +161,81 @@ if TALKIE_CHECK and not os.path.exists(f"runs/{RUN}_sessions/talkie_repack_check
         shutil.copy("prereg/talkie_repack_check.json", f"runs/{RUN}_sessions/talkie_repack_check.json")
         os.remove("prereg/talkie_repack_check.json")   # keep the frozen tree unchanged
 
+# 4. Score the models: one after another, or two at a time with one GPU each
+waiting = list(GROUP)
+home = {os.path.basename(f)[3:-6]: w for w in FOLDERS for f in glob.glob(f"{w}/runs/{RUN}/raw/mc_*.jsonl")}
+turn = threading.Lock()
 
 
-def score(models, w, env=None, cache="~/.cache/huggingface"):
-    """Score the models one after another in the package copy `w`; drop each download afterwards."""
-    for m in models:
-        if left() < 600:
-            session["models"][m] = "not started (time budget)"; continue
-        t = time.time()
-        rc = sh(f"python -m dh run --run-id {RUN} --models {m} --skip-judges --no-analyze 2>&1 | tee -a {log}",
-                timeout=left(), cwd=w, env=env)
-        session["models"][m] = {"rc": rc, "minutes": round((time.time() - t) / 60, 1)}
-        shutil.rmtree(os.path.expanduser(cache + "/hub"), ignore_errors=True)
+def lane_env(w, gpus):
+    """Settings for scoring in the package copy `w`: its own code and downloads, and these GPUs only."""
+    return {**os.environ, "PYTHONPATH": w + "/src", "CUDA_VISIBLE_DEVICES": gpus,
+            "HF_HOME": os.path.expanduser("~/.cache/huggingface") + w[len(W):]}
+
+
+def lane(w, gpus="0,1", programs=("-m dh",)):
+    """Score the waiting models one after another. A model stays in the folder that has its saved rows.
+    If a program crashes on a model, the next one goes on from the saved rows."""
+    env = lane_env(w, gpus)
+    while left() > MIN_LEFT_S:
+        with turn:
+            m = next((m for m in waiting if home.get(m, w) == w), None)
+            if m is None:
+                return
+            waiting.remove(m)
+        t, tried = time.time(), []
+        for program in programs:
+            tried.append(sh(f"python {program} run --run-id {RUN} --models {m} --skip-judges --no-analyze 2>&1 | tee -a {log}",
+                            timeout=left(), cwd=w, env=env))
+            if tried[-1] in (0, "timeout") or left() < MIN_LEFT_S:
+                break
+            time.sleep(PAUSE_S)
+        session["models"][m] = {"rc": tried[-1], "minutes": round((time.time() - t) / 60, 1), "gpus": gpus, "tried": tried}
+        shutil.rmtree(env["HF_HOME"] + "/hub", ignore_errors=True)
         print(f"[{(time.time()-T0)/3600:.2f} h] {m}: {session['models'][m]}", flush=True)
 
 
-if SIDE:
-    # The large model takes turns between the two GPUs and leaves half of each one idle, so the
-    # small models run next to it: same frozen command, own package copy, own download folder.
-    # They start once the large model has saved a new row (or ended), so it is placed first.
-    size = sum(map(os.path.getsize, raw_files()))
-    main = threading.Thread(target=score, args=(GROUP, W))
-    main.start()
-    while main.is_alive() and left() > 600 and sum(map(os.path.getsize, raw_files("mc_*.jsonl"))) <= size:
-        main.join(10)
-    cache = "~/.cache/huggingface_side"
-    score(SIDE, FOLDERS[1], {**os.environ, "PYTHONPATH": FOLDERS[1] + "/src", "HF_HOME": os.path.expanduser(cache)}, cache)
-    main.join()
+def one_gpu_is_the_same():
+    """Once per job: score four saved questions again with the model on one GPU. Every number must be
+    the one that was saved with the model split over two GPUs (tolerance 0.01 in log-probability)."""
+    earlier = [json.load(open(f)).get("one_gpu_check") or {} for f in glob.glob(f"runs/{RUN}_sessions/{JOB}_*.json")]
+    result = next((r for r in earlier if "same" in r), None)
+    m = next((m for m in GROUP if home.get(m) == W), None)
+    if result is None and m:
+        out = f"{W}/one_gpu_check.json"
+        for _ in range(2):
+            rc = sh(f"python {ONE_GPU} check {m} 4 {out} 2>&1 | tee -a {log}", timeout=1800, env=lane_env(W, "0"))
+            if rc == 0:
+                break
+            time.sleep(PAUSE_S)
+        result = json.load(open(out)) if rc == 0 else {"model": m, "failed": rc}
+        if rc == 0:
+            result["same"] = result["same_picks"] == result["questions"] and result["largest_difference"] <= 0.01
+    session["one_gpu_check"] = result
+    return result is None or result.get("same", False)
+
+
+def heartbeat(stop):
+    """Every 15 minutes: how many rows are saved and how busy the GPUs are. Never a score."""
+    while not stop.wait(HEARTBEAT_S):
+        gpus = subprocess.run("nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader", shell=True,
+                              capture_output=True, text=True).stdout.strip().replace("\n", " | ")
+        print(f"[{(time.time()-T0)/3600:.2f} h] saved rows: {json.dumps(saved_rows())} {gpus}", flush=True)
+
+
+stop = threading.Event()
+threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
+if LANES and one_gpu_is_the_same():
+    lanes = [threading.Thread(target=lane, args=(w, str(i), (ONE_GPU, "-m dh"))) for i, w in enumerate(FOLDERS)]
+    for t in lanes:
+        t.start()
+    for t in lanes:
+        t.join()
 else:
-    score(GROUP, W)
+    for w in FOLDERS:
+        lane(w)
+session["models"].update({m: "not started (time budget)" for m in waiting})
+stop.set()
 
 if FINISH:
     if not os.path.exists(f"runs/{RUN}"):   # merge all job outputs into one run folder; stops if anything is missing
