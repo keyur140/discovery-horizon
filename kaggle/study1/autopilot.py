@@ -6,22 +6,20 @@
 # SPDX-License-Identifier: MIT
 """One cycle of the confirmatory run `study1` on Kaggle.
 
-    python kaggle/study1/autopilot.py WORK_DIR         look only: check outputs, write status.json
+    python kaggle/study1/autopilot.py WORK_DIR         look only: check the jobs, write status.json
     python kaggle/study1/autopilot.py WORK_DIR --go    the same, then start the next sessions
 
-A cycle asks Kaggle for the state of every unfinished job and downloads the output of the
-jobs that stopped. It checks that the lock is MATCH, that no row is saved twice and that no
-saved row was lost, and counts the saved rows. With --go it then starts the next sessions:
-up to 5 CPU jobs, and one GPU job at a time (decision D43) within the weekly GPU quota.
+A cycle asks Kaggle for the state of every unfinished job. The log of an ended session closes
+with the session's own record: the cycle checks that the lock is MATCH and that no saved row
+was lost, and counts the saved rows. When a job is complete, all its files are downloaded and
+checked line by line, so that no row is there twice. Kaggle sometimes refuses downloads for
+days, but not logs. The run then goes on, and the download is tried again in every cycle.
 
-Kaggle sometimes refuses downloads for hours ("Too Many Requests"). The saved rows are safe
-there and the next session attaches them itself, so the job is then restarted without the
-check, at most three times in a row; the next download covers all its earlier sessions.
-
-When every row is in, it starts the last job, z-finish: merge, blind judges, the registered
-analysis and the report. A session that saved nothing new is tried once more. After that, or
-after any failed check, the job is left alone, listed under "needs attention", and the exit
-code is 1.
+With --go the cycle starts the next sessions: up to 5 CPU jobs, and one GPU job at a time
+(decision D43) within the weekly GPU quota. When every row is in, it starts the last job,
+z-finish: merge, blind judges, the registered analysis and the report. A session that saved
+nothing new is tried once more. After that, or after any failed check, the job is left alone,
+listed under "needs attention", and the exit code is 1.
 
 It prints row counts only, never an answer or a score, so nobody sees a result before the
 run is complete. The same command is used by hand and by .github/workflows/autopilot.yml.
@@ -43,7 +41,6 @@ LOCK_SHA = "b8912cda2691e975bf037694cd859cca428ecd63bd6792f8afaf1bcf289f9213"
 CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job at a time is D43
 SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
 SAFE_GPU_H = 3.0                   # GPU session length when Kaggle does not say how much quota is left
-UNCHECKED_MAX = 3                  # restarts in a row without a checked download
 PAUSE_S = 4                        # seconds between Kaggle calls; bursts of calls get blocked for minutes
 LIMITED = 429                      # return code when Kaggle keeps refusing because of its request limit
 STEPS = ("finish", "repack-check")
@@ -100,9 +97,33 @@ def expected_rows():
     return {m: len(w["rows"]) for m, w in plan().items()}
 
 
+def check_sessions(sessions):
+    """The records that sessions wrote about themselves: problems and finished models."""
+    problems = [f"session {s['started_utc']}: lock is not MATCH" for s in sessions
+                if s["lock"]["status"] != "MATCH" or s["lock"]["lock_sha256"] != LOCK_SHA]
+    finished = {m for s in sessions for m, r in s.get("models", {}).items()
+                if isinstance(r, dict) and r.get("rc") == 0}
+    if any(s.get("finish_rc") == 0 for s in sessions):
+        finished.add("finish")
+    return {"problems": problems, "finished": finished, "sessions": sessions}
+
+
+def read_log(job):
+    """Counts and checks from the record at the end of the last session's log, or None if there
+    is no such record (the session crashed, or it is from before 22 Dec 2026)."""
+    rc, text = kaggle("kernels", "logs", f"{USER}/dh-study1-{job}", "-f")
+    try:
+        record = json.JSONDecoder().raw_decode(text[text.rindex('\n{\n "') + 1:])[0]
+    except ValueError:
+        return None
+    if record.get("job") != job or "rows_end" not in record:
+        return None
+    return {"rows": record["rows_end"], **check_sessions([record])}
+
+
 def read_output(folder, job):
-    """Counts and checks for one downloaded job output (no score is read)."""
-    rows, problems = {}, []
+    """Counts and checks from every file in one downloaded job output (no score is read)."""
+    rows, twice = {}, []
     for f in sorted(glob.glob(f"{folder}/**/runs/study1/raw/*.jsonl", recursive=True)):
         name = Path(f).name
         if not name.startswith(("mc_", "open_")):
@@ -117,19 +138,27 @@ def read_output(folder, job):
                 n += 1
                 keys.add((r.get("condition"), r["item"], r.get("sample")))
         if len(keys) != n:
-            problems.append(f"{name}: {n - len(keys)} rows saved twice")
+            twice.append(f"{name}: {n - len(keys)} rows saved twice")
         rows[model] = rows.get(model, 0) + len(keys)
     sessions = [json.load(open(f)) for f in glob.glob(f"{folder}/**/runs/study1_sessions/{job}_*.json", recursive=True)]
-    sessions.sort(key=lambda s: s["started_utc"])
-    for s in sessions:
-        if s["lock"]["status"] != "MATCH" or s["lock"]["lock_sha256"] != LOCK_SHA:
-            problems.append(f"session {s['started_utc']}: lock is not MATCH")
-    finished = {m for s in sessions for m, r in s.get("models", {}).items() if isinstance(r, dict) and r.get("rc") == 0}
-    if any(s.get("finish_rc") == 0 for s in sessions):
-        finished.add("finish")
+    got = check_sessions(sorted(sessions, key=lambda s: s["started_utc"]))
     if glob.glob(f"{folder}/**/runs/study1_sessions/talkie_repack_check.json", recursive=True):
-        finished.add("repack-check")
-    return {"rows": rows, "problems": problems, "finished": finished, "sessions": sessions}
+        got["finished"].add("repack-check")
+    return {**got, "rows": rows, "problems": twice + got["problems"]}
+
+
+def read_files(folder, job, state):
+    """Download and check everything the job has saved, or None while Kaggle refuses downloads."""
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
+    if rc == LIMITED:
+        return None
+    got = read_output(folder, job)
+    if rc != 0 and not got["sessions"] and state == "COMPLETE":
+        why = text.splitlines()[-1][:160] if text else "no answer"
+        got["problems"].append(f"output could not be downloaded ({why})")
+    return got
 
 
 def scored_by(job):
@@ -156,7 +185,7 @@ def cycle(work, go):
         raise SystemExit("Kaggle refused the login: check KAGGLE_API_TOKEN")
 
     jobs, attention, ready, notes = [], [], [], []
-    limited, blind = False, set()       # Kaggle refused a download in this cycle; jobs restarted without one
+    refused = False                     # True once Kaggle has refused a download in this cycle
     active = {"cpu": 0, "gpu": 0}
     for job, spec in JOBS.items():
         old, models, kind = before.get(job, {}), models_of(job), "gpu" if spec["gpu"] else "cpu"
@@ -164,13 +193,15 @@ def cycle(work, go):
                  "models": models, "models_done": [m for m in models if m in old.get("models_done", [])],
                  "rows": {m: old.get("rows", {}).get(m, 0) for m in scored_by(job)},
                  "rows_expected": {m: exp.get(m, 0) for m in scored_by(job)},
-                 "state": "Queued", "retries": old.get("retries", 0), "unchecked": old.get("unchecked", 0),
-                 "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
+                 "files_checked": old.get("files_checked", old.get("state") == "Done"),
+                 "state": "Queued", "retries": old.get("retries", 0), "hw": "2× T4 GPU" if spec["gpu"] else "CPU"}
         jobs.append(entry)
-        if len(entry["models_done"]) == len(models):
+        complete = len(entry["models_done"]) == len(models)
+        if complete:
             entry["state"] = "Done"
-            continue
-        state = state_of(job)
+            if entry["files_checked"]:
+                continue
+        state = "COMPLETE" if complete else state_of(job)
         if state in ("RUNNING", "QUEUED"):
             entry["state"] = "Running"
             active[kind] += 1
@@ -185,36 +216,31 @@ def cycle(work, go):
                 ready.append((entry, kind, False, False))
             continue
 
-        # The last session ended: fetch what it saved and check it.
-        folder = work / job
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        if not limited:
-            rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
-            limited = rc == LIMITED
-        if limited:
-            entry["state"] = "Resuming"
-            if state == "COMPLETE" and job != "z-finish" and entry["unchecked"] < UNCHECKED_MAX:
-                ready.append((entry, kind, True, False))
-                blind.add(job)
-            else:
-                notes.append(f"{job}: waits for its output (Kaggle request limit)")
+        # The last session ended. Its log says what is saved. All files are checked too when the job
+        # is complete, or when the log has no record.
+        got = read_log(job) if state == "COMPLETE" and not complete else None
+        files = None
+        if got is None or got["finished"] >= set(models):
+            files = None if refused else read_files(work / job, job, state)
+            refused, got = files is None, files or got
+            if refused:
+                notes.append(f"{job}: its files are not checked yet (Kaggle refuses downloads for now)")
+        if got is None and state != "COMPLETE":
+            got = {**check_sessions([]), "rows": {}}    # a crashed session: go on from the rows known before
+        if got is None:
+            entry["state"] = "Done" if complete else "Checking"
             continue
-        got = read_output(folder, job)
         known = sum(entry["rows"].values())
         lost = {m: (n, got["rows"].get(m, 0)) for m, n in entry["rows"].items() if got["rows"].get(m, 0) < n}
-        if rc != 0 and not got["sessions"] and state == "COMPLETE":
-            attention.append(f"{job}: output could not be downloaded ({text.splitlines()[-1][:160] if text else 'no answer'})")
-            entry["state"] = "Checking"
-            continue
         if got["problems"] or (lost and state == "COMPLETE"):
             attention.append(f"{job}: {'; '.join(got['problems']) or f'saved rows are missing (before, now): {lost}'}")
             entry["state"] = "Checking"
             continue
-        entry["unchecked"] = 0
         if not lost:
             entry["rows"] = {m: got["rows"].get(m, 0) for m in scored_by(job)}
-            entry["models_done"] = [m for m in models if m in got["finished"] and entry["rows"].get(m, 0) >= exp.get(m, 0)]
+            finished = got["finished"] | set(entry["models_done"])
+            entry["models_done"] = [m for m in models if m in finished and entry["rows"].get(m, 0) >= exp.get(m, 0)]
+        entry["files_checked"] = files is not None
         if len(entry["models_done"]) == len(models):
             entry["state"], entry["retries"] = "Done", 0
             continue
@@ -254,16 +280,13 @@ def cycle(work, go):
                 entry["state"] = "Running"
                 continue
             sources = [f"{USER}/dh-study1-{j}" for j in JOBS if j != job] if job == "z-finish" else ()
-            known = {m: n for m, n in entry["rows"].items() if n}
-            if job in blind and not known:   # an ended session saved at least one row of the first model
-                known = {entry["models"][0]: 1}
-            folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget, min_rows=known)
+            folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget,
+                           min_rows={m: n for m, n in entry["rows"].items() if n})
             ok, answer = push(folder, gpu)
             if ok:
                 active[kind] += 1
                 entry["state"], entry["retries"] = "Running", entry["retries"] + 1 if is_retry else 0
-                entry["unchecked"] += job in blind
-                started.append(f"{job} ({budget:.1f} h{', output not checked yet' if job in blind else ''})")
+                started.append(f"{job} ({budget:.1f} h)")
             else:
                 notes.append(f"{job}: {answer}")
                 if "session count" in answer or "quota" in answer:
