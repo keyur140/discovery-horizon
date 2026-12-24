@@ -356,8 +356,8 @@ def story(res, ver):
     else:
         change = 100 * (math.exp(10 * b) - 1)
         clear = sig((g.get("pvalues") or {}).get("lead"))
-        say["fade"] = (f"Foresight fades with distance: ten more years ahead cut the odds of a right answer by {-change:.0f}%." if clear and b < 0 else
-                       f"Unexpectedly, answers got better with distance: ten more years ahead raised the odds by {change:.0f}%." if clear else
+        say["fade"] = (f"Right answers got rarer with distance: ten more years ahead cut the odds by {-change:.0f}%." if clear and b < 0 else
+                       f"Unexpectedly, right answers got more common with distance: ten more years ahead raised the odds by {change:.0f}%." if clear else
                        "There was no clear fall with distance.")
 
     def effect(gee, coef, unit, up, none):
