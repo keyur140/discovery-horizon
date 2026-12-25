@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "24 Dec 2026, 13:17 UTC",
- "updated_utc": "2026-12-24T13:17:41Z",
+ "updated": "25 Dec 2026, 00:47 UTC",
+ "updated_utc": "2026-12-25T00:47:27Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -42,16 +42,40 @@
   },
   {
    "job": "g2-tw-base",
-   "label": "TypewriterLM-1913 base (7B)",
+   "label": "TypewriterLM-1913, TimeCapsule, Mr. Chatterbox, modern controls (up to 7B)",
    "models": [
-    "typewriter-1913-7b-base"
+    "typewriter-1913-7b-base",
+    "typewriter-1913-7b-sft",
+    "olmo2-7b-modern",
+    "qwen2.5-7b-modern",
+    "timecapsule-1875-1.2b",
+    "chatterbox-1899-2.7b",
+    "chatterbox-1899-1.2b",
+    "chatterbox-1899-500m",
+    "chatterbox-1899-345m"
    ],
    "models_done": [],
    "rows": {
-    "typewriter-1913-7b-base": 1092
+    "typewriter-1913-7b-base": 1092,
+    "typewriter-1913-7b-sft": 0,
+    "olmo2-7b-modern": 0,
+    "qwen2.5-7b-modern": 0,
+    "timecapsule-1875-1.2b": 0,
+    "chatterbox-1899-2.7b": 0,
+    "chatterbox-1899-1.2b": 0,
+    "chatterbox-1899-500m": 0,
+    "chatterbox-1899-345m": 0
    },
    "rows_expected": {
-    "typewriter-1913-7b-base": 1796
+    "typewriter-1913-7b-base": 1796,
+    "typewriter-1913-7b-sft": 1796,
+    "olmo2-7b-modern": 806,
+    "qwen2.5-7b-modern": 806,
+    "timecapsule-1875-1.2b": 1338,
+    "chatterbox-1899-2.7b": 1353,
+    "chatterbox-1899-1.2b": 1353,
+    "chatterbox-1899-500m": 1353,
+    "chatterbox-1899-345m": 1353
    },
    "files_checked": false,
    "state": "Resuming",
@@ -59,55 +83,16 @@
    "hw": "2\u00d7 T4 GPU"
   },
   {
-   "job": "g3-tw-sft",
-   "label": "TypewriterLM-1913 SFT (7B), TimeCapsule, Mr. Chatterbox",
+   "job": "g3-talkie-web",
+   "label": "talkie-web, the matched modern control (13B)",
    "models": [
-    "typewriter-1913-7b-sft",
-    "timecapsule-1875-1.2b",
-    "chatterbox-1899-345m",
-    "chatterbox-1899-500m",
-    "chatterbox-1899-1.2b",
-    "chatterbox-1899-2.7b"
-   ],
-   "models_done": [],
-   "rows": {
-    "typewriter-1913-7b-sft": 0,
-    "timecapsule-1875-1.2b": 0,
-    "chatterbox-1899-345m": 0,
-    "chatterbox-1899-500m": 0,
-    "chatterbox-1899-1.2b": 0,
-    "chatterbox-1899-2.7b": 0
-   },
-   "rows_expected": {
-    "typewriter-1913-7b-sft": 1796,
-    "timecapsule-1875-1.2b": 1338,
-    "chatterbox-1899-345m": 1353,
-    "chatterbox-1899-500m": 1353,
-    "chatterbox-1899-1.2b": 1353,
-    "chatterbox-1899-2.7b": 1353
-   },
-   "files_checked": false,
-   "state": "Queued",
-   "retries": 0,
-   "hw": "2\u00d7 T4 GPU"
-  },
-  {
-   "job": "g4-controls",
-   "label": "Modern controls (7B, 13B)",
-   "models": [
-    "olmo2-7b-modern",
-    "qwen2.5-7b-modern",
     "talkie-web-13b-base"
    ],
    "models_done": [],
    "rows": {
-    "olmo2-7b-modern": 0,
-    "qwen2.5-7b-modern": 0,
     "talkie-web-13b-base": 0
    },
    "rows_expected": {
-    "olmo2-7b-modern": 806,
-    "qwen2.5-7b-modern": 806,
     "talkie-web-13b-base": 806
    },
    "files_checked": false,
@@ -308,14 +293,15 @@
    "models_done": [
     "storieslm-1925",
     "storieslm-1926",
-    "storieslm-1927"
+    "storieslm-1927",
+    "storieslm-1928"
    ],
    "rows": {
     "storieslm-1925": 1130,
     "storieslm-1926": 1124,
     "storieslm-1927": 1118,
-    "storieslm-1928": 365,
-    "storieslm-1929": 0
+    "storieslm-1928": 1114,
+    "storieslm-1929": 116
    },
    "rows_expected": {
     "storieslm-1925": 1130,
@@ -342,14 +328,15 @@
    "models_done": [
     "storieslm-1930",
     "storieslm-1931",
-    "storieslm-1932"
+    "storieslm-1932",
+    "storieslm-1933"
    ],
    "rows": {
     "storieslm-1930": 1136,
     "storieslm-1931": 1112,
     "storieslm-1932": 1112,
-    "storieslm-1933": 594,
-    "storieslm-1934": 0
+    "storieslm-1933": 1096,
+    "storieslm-1934": 484
    },
    "rows_expected": {
     "storieslm-1930": 1136,
@@ -376,14 +363,15 @@
    "models_done": [
     "storieslm-1935",
     "storieslm-1936",
-    "storieslm-1937"
+    "storieslm-1937",
+    "storieslm-1938"
    ],
    "rows": {
     "storieslm-1935": 1080,
     "storieslm-1936": 1078,
     "storieslm-1937": 1068,
-    "storieslm-1938": 243,
-    "storieslm-1939": 0
+    "storieslm-1938": 1062,
+    "storieslm-1939": 77
    },
    "rows_expected": {
     "storieslm-1935": 1080,
@@ -409,13 +397,14 @@
    ],
    "models_done": [
     "storieslm-1940",
-    "storieslm-1941"
+    "storieslm-1941",
+    "storieslm-1942"
    ],
    "rows": {
     "storieslm-1940": 1046,
     "storieslm-1941": 1038,
-    "storieslm-1942": 750,
-    "storieslm-1943": 0,
+    "storieslm-1942": 1026,
+    "storieslm-1943": 687,
     "storieslm-1944": 0
    },
    "rows_expected": {
@@ -442,13 +431,14 @@
    ],
    "models_done": [
     "storieslm-1945",
-    "storieslm-1946"
+    "storieslm-1946",
+    "storieslm-1947"
    ],
    "rows": {
     "storieslm-1945": 1006,
     "storieslm-1946": 1014,
-    "storieslm-1947": 480,
-    "storieslm-1948": 0,
+    "storieslm-1947": 986,
+    "storieslm-1948": 372,
     "storieslm-1949": 0
    },
    "rows_expected": {
