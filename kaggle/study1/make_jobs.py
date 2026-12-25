@@ -20,22 +20,24 @@ HERE = Path(__file__).resolve().parent
 YEARS = list(range(1900, 1959))
 S = [f"storieslm-{y}" for y in YEARS]
 
-# GPU jobs (Kaggle 2x T4, bfloat16 per D28). Order inside a job = scoring order.
+# GPU jobs (Kaggle 2x T4, bfloat16 per D28). Order inside a job = scoring order. With lanes=True two
+# models are scored at the same time, one per GPU (one_gpu.py); the 13B models need both GPUs.
 GPU = {
     "g0-repack": dict(group=[], talkie=True),   # talkie repack check only (prereg 5.3), two-GPU version
     "g1-talkie1930": dict(group=["talkie-1930-13b-base"]),
-    "g2-tw-base": dict(group=["typewriter-1913-7b-base"]),
-    # side = small models scored at the same time as the group, to use the idle half of the GPUs
-    "g3-tw-sft": dict(group=["typewriter-1913-7b-sft"],
-                      side=["timecapsule-1875-1.2b", "chatterbox-1899-345m", "chatterbox-1899-500m",
-                            "chatterbox-1899-1.2b", "chatterbox-1899-2.7b"]),
-    "g4-controls": dict(group=["olmo2-7b-modern", "qwen2.5-7b-modern", "talkie-web-13b-base"]),
+    "g2-tw-base": dict(lanes=True, group=[
+        "typewriter-1913-7b-base", "typewriter-1913-7b-sft", "olmo2-7b-modern", "qwen2.5-7b-modern",
+        "timecapsule-1875-1.2b", "chatterbox-1899-2.7b", "chatterbox-1899-1.2b", "chatterbox-1899-500m",
+        "chatterbox-1899-345m"]),
+    "g3-talkie-web": dict(group=["talkie-web-13b-base"]),
 }
-# CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot, 5 years per job
-CPU = {f"c{i+1:02d}-storieslm-{YEARS[i*5]}": dict(group=S[i * 5:i * 5 + 5]) for i in range((len(S) + 4) // 5)}
+# CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot. Five years per job
+# up to 1949, then one year per job, so that all five CPU slots stay in use until the end.
+CPU = {f"c{i+1:02d}-{g[0]}": dict(group=g) for i, g in enumerate([S[k:k + 5] for k in range(0, 50, 5)] + [[m] for m in S[50:]])}
 FINISH = {"z-finish": dict(group=[], finish=True)}
 # Scripts written after the freeze that a job needs (embedded in the job, hash recorded per session)
-TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"], "z-finish": ["kaggle/study1/merge_runs.py"]}
+TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"], "g2-tw-base": ["kaggle/study1/one_gpu.py"],
+         "z-finish": ["kaggle/study1/merge_runs.py"]}
 JOBS = {**{k: {**v, "gpu": True} for k, v in GPU.items()},
         **{k: {**v, "gpu": False} for k, v in CPU.items()},
         **{k: {**v, "gpu": True} for k, v in FINISH.items()}}
@@ -48,7 +50,7 @@ def write(out, job, resume=False, extra_sources=(), budget=11.3, min_rows=None):
     d.mkdir(parents=True, exist_ok=True)
     code = (HERE / "job_template.py").read_text()
     code = (code.replace("@@JOB@@", job).replace("@@GROUP@@", json.dumps(spec["group"]))
-            .replace("@@SIDE@@", json.dumps(spec.get("side", [])))
+            .replace("@@LANES@@", str(bool(spec.get("lanes"))))
             .replace("@@TALKIE@@", str(bool(spec.get("talkie")))).replace("@@FINISH@@", str(bool(spec.get("finish"))))
             .replace("@@BUDGET@@", repr(round(float(budget), 2))).replace("@@MIN_ROWS@@", repr(dict(min_rows or {})))
             .replace("@@TOOLS@@", repr({rel: (HERE.parents[1] / rel).read_text() for rel in TOOLS.get(job, [])})))

@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "24 Dec 2026, 13:17 UTC",
- "updated_utc": "2026-12-24T13:17:41Z",
+ "updated": "25 Dec 2026, 12:50 UTC",
+ "updated_utc": "2026-12-25T12:50:25Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -42,16 +42,40 @@
   },
   {
    "job": "g2-tw-base",
-   "label": "TypewriterLM-1913 base (7B)",
+   "label": "TypewriterLM-1913, TimeCapsule, Mr. Chatterbox, modern controls (up to 7B)",
    "models": [
-    "typewriter-1913-7b-base"
+    "typewriter-1913-7b-base",
+    "typewriter-1913-7b-sft",
+    "olmo2-7b-modern",
+    "qwen2.5-7b-modern",
+    "timecapsule-1875-1.2b",
+    "chatterbox-1899-2.7b",
+    "chatterbox-1899-1.2b",
+    "chatterbox-1899-500m",
+    "chatterbox-1899-345m"
    ],
    "models_done": [],
    "rows": {
-    "typewriter-1913-7b-base": 1092
+    "typewriter-1913-7b-base": 1092,
+    "typewriter-1913-7b-sft": 0,
+    "olmo2-7b-modern": 0,
+    "qwen2.5-7b-modern": 0,
+    "timecapsule-1875-1.2b": 0,
+    "chatterbox-1899-2.7b": 0,
+    "chatterbox-1899-1.2b": 0,
+    "chatterbox-1899-500m": 0,
+    "chatterbox-1899-345m": 0
    },
    "rows_expected": {
-    "typewriter-1913-7b-base": 1796
+    "typewriter-1913-7b-base": 1796,
+    "typewriter-1913-7b-sft": 1796,
+    "olmo2-7b-modern": 806,
+    "qwen2.5-7b-modern": 806,
+    "timecapsule-1875-1.2b": 1338,
+    "chatterbox-1899-2.7b": 1353,
+    "chatterbox-1899-1.2b": 1353,
+    "chatterbox-1899-500m": 1353,
+    "chatterbox-1899-345m": 1353
    },
    "files_checked": false,
    "state": "Resuming",
@@ -59,55 +83,16 @@
    "hw": "2\u00d7 T4 GPU"
   },
   {
-   "job": "g3-tw-sft",
-   "label": "TypewriterLM-1913 SFT (7B), TimeCapsule, Mr. Chatterbox",
+   "job": "g3-talkie-web",
+   "label": "talkie-web, the matched modern control (13B)",
    "models": [
-    "typewriter-1913-7b-sft",
-    "timecapsule-1875-1.2b",
-    "chatterbox-1899-345m",
-    "chatterbox-1899-500m",
-    "chatterbox-1899-1.2b",
-    "chatterbox-1899-2.7b"
-   ],
-   "models_done": [],
-   "rows": {
-    "typewriter-1913-7b-sft": 0,
-    "timecapsule-1875-1.2b": 0,
-    "chatterbox-1899-345m": 0,
-    "chatterbox-1899-500m": 0,
-    "chatterbox-1899-1.2b": 0,
-    "chatterbox-1899-2.7b": 0
-   },
-   "rows_expected": {
-    "typewriter-1913-7b-sft": 1796,
-    "timecapsule-1875-1.2b": 1338,
-    "chatterbox-1899-345m": 1353,
-    "chatterbox-1899-500m": 1353,
-    "chatterbox-1899-1.2b": 1353,
-    "chatterbox-1899-2.7b": 1353
-   },
-   "files_checked": false,
-   "state": "Queued",
-   "retries": 0,
-   "hw": "2\u00d7 T4 GPU"
-  },
-  {
-   "job": "g4-controls",
-   "label": "Modern controls (7B, 13B)",
-   "models": [
-    "olmo2-7b-modern",
-    "qwen2.5-7b-modern",
     "talkie-web-13b-base"
    ],
    "models_done": [],
    "rows": {
-    "olmo2-7b-modern": 0,
-    "qwen2.5-7b-modern": 0,
     "talkie-web-13b-base": 0
    },
    "rows_expected": {
-    "olmo2-7b-modern": 806,
-    "qwen2.5-7b-modern": 806,
     "talkie-web-13b-base": 806
    },
    "files_checked": false,
@@ -308,14 +293,15 @@
    "models_done": [
     "storieslm-1925",
     "storieslm-1926",
-    "storieslm-1927"
+    "storieslm-1927",
+    "storieslm-1928"
    ],
    "rows": {
     "storieslm-1925": 1130,
     "storieslm-1926": 1124,
     "storieslm-1927": 1118,
-    "storieslm-1928": 365,
-    "storieslm-1929": 0
+    "storieslm-1928": 1114,
+    "storieslm-1929": 1014
    },
    "rows_expected": {
     "storieslm-1925": 1130,
@@ -342,14 +328,16 @@
    "models_done": [
     "storieslm-1930",
     "storieslm-1931",
-    "storieslm-1932"
+    "storieslm-1932",
+    "storieslm-1933",
+    "storieslm-1934"
    ],
    "rows": {
     "storieslm-1930": 1136,
     "storieslm-1931": 1112,
     "storieslm-1932": 1112,
-    "storieslm-1933": 594,
-    "storieslm-1934": 0
+    "storieslm-1933": 1096,
+    "storieslm-1934": 1082
    },
    "rows_expected": {
     "storieslm-1930": 1136,
@@ -359,7 +347,7 @@
     "storieslm-1934": 1082
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -376,14 +364,15 @@
    "models_done": [
     "storieslm-1935",
     "storieslm-1936",
-    "storieslm-1937"
+    "storieslm-1937",
+    "storieslm-1938"
    ],
    "rows": {
     "storieslm-1935": 1080,
     "storieslm-1936": 1078,
     "storieslm-1937": 1068,
-    "storieslm-1938": 243,
-    "storieslm-1939": 0
+    "storieslm-1938": 1062,
+    "storieslm-1939": 971
    },
    "rows_expected": {
     "storieslm-1935": 1080,
@@ -409,14 +398,16 @@
    ],
    "models_done": [
     "storieslm-1940",
-    "storieslm-1941"
+    "storieslm-1941",
+    "storieslm-1942",
+    "storieslm-1943"
    ],
    "rows": {
     "storieslm-1940": 1046,
     "storieslm-1941": 1038,
-    "storieslm-1942": 750,
-    "storieslm-1943": 0,
-    "storieslm-1944": 0
+    "storieslm-1942": 1026,
+    "storieslm-1943": 1020,
+    "storieslm-1944": 559
    },
    "rows_expected": {
     "storieslm-1940": 1046,
@@ -442,14 +433,16 @@
    ],
    "models_done": [
     "storieslm-1945",
-    "storieslm-1946"
+    "storieslm-1946",
+    "storieslm-1947",
+    "storieslm-1948"
    ],
    "rows": {
     "storieslm-1945": 1006,
     "storieslm-1946": 1014,
-    "storieslm-1947": 480,
-    "storieslm-1948": 0,
-    "storieslm-1949": 0
+    "storieslm-1947": 986,
+    "storieslm-1948": 970,
+    "storieslm-1949": 314
    },
    "rows_expected": {
     "storieslm-1945": 1006,
@@ -465,27 +458,87 @@
   },
   {
    "job": "c11-storieslm-1950",
-   "label": "StoriesLM 1950\u20131954",
+   "label": "StoriesLM 1950",
    "models": [
-    "storieslm-1950",
-    "storieslm-1951",
-    "storieslm-1952",
-    "storieslm-1953",
+    "storieslm-1950"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1950": 0
+   },
+   "rows_expected": {
+    "storieslm-1950": 968
+   },
+   "files_checked": false,
+   "state": "Running",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c12-storieslm-1951",
+   "label": "StoriesLM 1951",
+   "models": [
+    "storieslm-1951"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1951": 0
+   },
+   "rows_expected": {
+    "storieslm-1951": 964
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c13-storieslm-1952",
+   "label": "StoriesLM 1952",
+   "models": [
+    "storieslm-1952"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1952": 0
+   },
+   "rows_expected": {
+    "storieslm-1952": 940
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c14-storieslm-1953",
+   "label": "StoriesLM 1953",
+   "models": [
+    "storieslm-1953"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1953": 0
+   },
+   "rows_expected": {
+    "storieslm-1953": 920
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c15-storieslm-1954",
+   "label": "StoriesLM 1954",
+   "models": [
     "storieslm-1954"
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1950": 0,
-    "storieslm-1951": 0,
-    "storieslm-1952": 0,
-    "storieslm-1953": 0,
     "storieslm-1954": 0
    },
    "rows_expected": {
-    "storieslm-1950": 968,
-    "storieslm-1951": 964,
-    "storieslm-1952": 940,
-    "storieslm-1953": 920,
     "storieslm-1954": 906
    },
    "files_checked": false,
@@ -494,25 +547,70 @@
    "hw": "CPU"
   },
   {
-   "job": "c12-storieslm-1955",
-   "label": "StoriesLM 1955\u20131958",
+   "job": "c16-storieslm-1955",
+   "label": "StoriesLM 1955",
    "models": [
-    "storieslm-1955",
-    "storieslm-1956",
-    "storieslm-1957",
+    "storieslm-1955"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1955": 0
+   },
+   "rows_expected": {
+    "storieslm-1955": 902
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c17-storieslm-1956",
+   "label": "StoriesLM 1956",
+   "models": [
+    "storieslm-1956"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1956": 0
+   },
+   "rows_expected": {
+    "storieslm-1956": 886
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c18-storieslm-1957",
+   "label": "StoriesLM 1957",
+   "models": [
+    "storieslm-1957"
+   ],
+   "models_done": [],
+   "rows": {
+    "storieslm-1957": 0
+   },
+   "rows_expected": {
+    "storieslm-1957": 878
+   },
+   "files_checked": false,
+   "state": "Queued",
+   "retries": 0,
+   "hw": "CPU"
+  },
+  {
+   "job": "c19-storieslm-1958",
+   "label": "StoriesLM 1958",
+   "models": [
     "storieslm-1958"
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1955": 0,
-    "storieslm-1956": 0,
-    "storieslm-1957": 0,
     "storieslm-1958": 0
    },
    "rows_expected": {
-    "storieslm-1955": 902,
-    "storieslm-1956": 886,
-    "storieslm-1957": 878,
     "storieslm-1958": 880
    },
    "files_checked": false,
