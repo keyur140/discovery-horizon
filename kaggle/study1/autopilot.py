@@ -189,7 +189,7 @@ def cycle(work, go, gpu_hours=None):
     active = {"cpu": 0, "gpu": 0}
     for job, spec in JOBS.items():
         old, models, kind = before.get(job, {}), models_of(job), "gpu" if spec["gpu"] else "cpu"
-        entry = {"job": job, "label": LABEL.get(job) or f"StoriesLM {spec['group'][0][-4:]}–{spec['group'][-1][-4:]}",
+        entry = {"job": job, "label": LABEL.get(job) or "StoriesLM " + "–".join(dict.fromkeys(m[-4:] for m in (models[0], models[-1]))),
                  "models": models, "models_done": [m for m in models if m in old.get("models_done", [])],
                  "rows": {m: old.get("rows", {}).get(m, 0) for m in scored_by(job)},
                  "rows_expected": {m: exp.get(m, 0) for m in scored_by(job)},

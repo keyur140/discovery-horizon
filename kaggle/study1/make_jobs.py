@@ -31,8 +31,9 @@ GPU = {
         "chatterbox-1899-345m"]),
     "g3-talkie-web": dict(group=["talkie-web-13b-base"]),
 }
-# CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot, 5 years per job
-CPU = {f"c{i+1:02d}-storieslm-{YEARS[i*5]}": dict(group=S[i * 5:i * 5 + 5]) for i in range((len(S) + 4) // 5)}
+# CPU jobs: StoriesLM-v2 fixed-size yearly ladder, float32 on CPU as in the pilot. Five years per job
+# up to 1949, then one year per job, so that all five CPU slots stay in use until the end.
+CPU = {f"c{i+1:02d}-{g[0]}": dict(group=g) for i, g in enumerate([S[k:k + 5] for k in range(0, 50, 5)] + [[m] for m in S[50:]])}
 FINISH = {"z-finish": dict(group=[], finish=True)}
 # Scripts written after the freeze that a job needs (embedded in the job, hash recorded per session)
 TOOLS = {"g0-repack": ["scripts/check_talkie_repack_2gpu.py"], "g2-tw-base": ["kaggle/study1/one_gpu.py"],

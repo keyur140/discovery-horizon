@@ -15,7 +15,7 @@ refuses to start unless the lock matches, and each job also checks the lock itse
 | `g1-talkie1930` | 2× T4 | talkie repack check (prereg 5.3), then talkie-1930 13B |
 | `g2-tw-base` | 2× T4, two models at a time | TypewriterLM-1913 base and SFT, OLMo-2 7B, Qwen2.5 7B, TimeCapsule-1875, Mr. Chatterbox 345M to 2.7B |
 | `g3-talkie-web` | 2× T4 | talkie-web 13B |
-| `c01` … `c12` | CPU | StoriesLM-v2, 5 years per job (1900 to 1958), float32 as in the pilot |
+| `c01` … `c19` | CPU | StoriesLM-v2, five years per job up to 1949, then one year per job up to 1958, float32 as in the pilot |
 | `z-finish` | 2× T4 | merged run: blind judges, analysis, report, manifest |
 
 **Two models at a time.** A 13B model needs both GPUs. They take turns, so half of each one is
