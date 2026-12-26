@@ -26,7 +26,7 @@ class FakeKaggle:
     def __init__(self, exp):
         self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
         self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
-        self.limited, self.downloads, self.logs = False, [], True
+        self.limited, self.downloads, self.logs, self.tries = False, [], True, []
 
     def finish_session(self, job, rows, state="COMPLETE", twice=0):
         """End the running session of `job` with `rows` = {model: total saved rows}."""
@@ -40,7 +40,9 @@ class FakeKaggle:
                 "rows_start": start, "rows_end": self.rows[job]})
         self.twice = twice
 
-    def __call__(self, *args):
+    def __call__(self, *args, tries=3):
+        if args[1] in ("output", "-v"):
+            self.tries.append((args[1], tries))
         if args[1] == "output":
             self.downloads.append(args[2].split("dh-study1-")[1])
         if self.limited and args[1] in ("output", "-v"):          # what Kaggle refused on 22-24 Dec 2026
@@ -177,7 +179,7 @@ def test_gpu_quota_sets_the_session_length(world):
 def test_gpu_hours_given_by_hand_count_when_kaggle_is_silent(world):
     world.limited = True
     assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=9.0) == 0
-    assert world.pushed[0] == ("g1-talkie1930", False, 8.6, {})
+    assert world.pushed[0] == ("g1-talkie1930", False, 8.6, {}) and world.tries == [("-v", 1)]
     world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 5})
     world.limited, world.quota = False, 5.0                # Kaggle's own answer always wins
     assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=30.0) == 0
@@ -227,6 +229,7 @@ def test_refused_downloads_do_not_stop_the_run(world):
     assert world.pushed[-3:] == [("g1-talkie1930", True, 3.0, {m: 4}),      # quota unknown: a short GPU session
                                  (ALL_CPU[5], False, 11.3, {}), (ALL_CPU[6], False, 11.3, {})]
     assert world.downloads == [ALL_CPU[0]]                      # one refusal is enough for a cycle
+    assert world.tries[-2:] == [("-v", 3), ("output", 1)]       # it comes after the restarts, without a second try
     assert world.job(ALL_CPU[1])["state"] == "Done" and not world.job(ALL_CPU[1])["files_checked"]
     n, world.limited = len(world.pushed), False
     assert world.run() == 0 and len(world.pushed) == n          # now the files are checked, nothing is started again

@@ -79,8 +79,8 @@ def state_of(job):
     raise SystemExit(f"Kaggle did not answer for {job}: {text[:300]}")
 
 
-def gpu_hours_left():
-    rc, text = kaggle("quota", "-v")
+def gpu_hours_left(tries=3):
+    rc, text = kaggle("quota", "-v", tries=tries)
     m = re.search(r"^GPU,[\d.]+h,([\d.]+)h", text, re.M)
     return float(m.group(1)) if m else None
 
@@ -151,7 +151,8 @@ def read_files(folder, job, state):
     """Download and check everything the job has saved, or None while Kaggle refuses downloads."""
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200")
+    # one try only: refusals can last for days, and the next cycle asks again
+    rc, text = kaggle("kernels", "output", f"{USER}/dh-study1-{job}", "-p", str(folder), "--page-size", "200", tries=1)
     if rc == LIMITED:
         return None
     got = read_output(folder, job)
@@ -185,6 +186,7 @@ def cycle(work, go, gpu_hours=None):
         raise SystemExit("Kaggle refused the login: check KAGGLE_API_TOKEN")
 
     jobs, attention, ready, notes = [], [], [], []
+    to_check = []                       # complete jobs whose files are downloaded and checked at the end
     refused = False                     # True once Kaggle has refused a download in this cycle
     active = {"cpu": 0, "gpu": 0}
     for job, spec in JOBS.items():
@@ -199,9 +201,10 @@ def cycle(work, go, gpu_hours=None):
         complete = len(entry["models_done"]) == len(models)
         if complete:
             entry["state"] = "Done"
-            if entry["files_checked"]:
-                continue
-        state = "COMPLETE" if complete else state_of(job)
+            if not entry["files_checked"]:
+                to_check.append(entry)
+            continue
+        state = state_of(job)
         if state in ("RUNNING", "QUEUED"):
             entry["state"] = "Running"
             active[kind] += 1
@@ -216,20 +219,17 @@ def cycle(work, go, gpu_hours=None):
                 ready.append((entry, kind, False, False))
             continue
 
-        # The last session ended. Its log says what is saved. All files are checked too when the job
-        # is complete, or when the log has no record.
-        got = read_log(job) if state == "COMPLETE" and not complete else None
-        files = None
-        if got is None or got["finished"] >= set(models):
-            files = None if refused else read_files(work / job, job, state)
-            refused, got = files is None, files or got
-            if refused:
-                notes.append(f"{job}: its files are not checked yet (Kaggle refuses downloads for now)")
-        if got is None and state != "COMPLETE":
-            got = {**check_sessions([]), "rows": {}}    # a crashed session: go on from the rows known before
+        # The last session ended. Its log says what is saved. Without a record in the log, the files say it.
+        got, files = read_log(job) if state == "COMPLETE" else None, None
         if got is None:
-            entry["state"] = "Done" if complete else "Checking"
-            continue
+            got = files = None if refused else read_files(work / job, job, state)
+            refused = got is None
+        if got is None:
+            notes.append(f"{job}: its files are not checked yet (Kaggle refuses downloads for now)")
+            if state == "COMPLETE":
+                entry["state"] = "Checking"
+                continue
+            got = {**check_sessions([]), "rows": {}}    # a crashed session: go on from the rows known before
         known = sum(entry["rows"].values())
         lost = {m: (n, got["rows"].get(m, 0)) for m, n in entry["rows"].items() if got["rows"].get(m, 0) < n}
         if got["problems"] or (lost and state == "COMPLETE"):
@@ -243,6 +243,8 @@ def cycle(work, go, gpu_hours=None):
         entry["files_checked"] = files is not None
         if len(entry["models_done"]) == len(models):
             entry["state"], entry["retries"] = "Done", 0
+            if files is None:
+                to_check.append(entry)
             continue
         entry["state"] = "Resuming"
         last = got["sessions"][-1] if got["sessions"] else {}
@@ -261,7 +263,7 @@ def cycle(work, go, gpu_hours=None):
     # Start the next sessions, in job order.
     started = []
     if go and ready:
-        hours = gpu_hours_left()
+        hours = gpu_hours_left(3 if gpu_hours is None else 1)
         hours = gpu_hours if hours is None else hours
         for entry, kind, resume, is_retry in ready:
             job, gpu = entry["job"], kind == "gpu"
@@ -293,6 +295,21 @@ def cycle(work, go, gpu_hours=None):
                 if "session count" in answer or "quota" in answer:
                     active[kind] = CPU_MAX   # no free slot of this kind now
             time.sleep(3)
+
+    # Download and check every file of the complete jobs. This comes last: a download is many calls,
+    # and after it Kaggle can refuse the calls that restart the other jobs (seen on 26 Dec 2026).
+    for entry in to_check:
+        job = entry["job"]
+        got = None if refused else read_files(work / job, job, "COMPLETE")
+        if got is None:
+            refused = True
+            notes.append(f"{job}: its files are not checked yet (Kaggle refuses downloads for now)")
+            continue
+        lost = {m: (n, got["rows"].get(m, 0)) for m, n in entry["rows"].items() if got["rows"].get(m, 0) < n}
+        if got["problems"] or lost or not got["finished"] >= set(entry["models"]):
+            attention.append(f"{job}: {'; '.join(got['problems']) or f'saved rows are missing (log, files): {lost}'}")
+            entry["state"] = "Checking"
+        entry["files_checked"] = entry["state"] == "Done"
 
     now = datetime.now(timezone.utc)
     status = {"run_id": "study1", "started": prev.get("started", "2026-12-15T01:15Z"),
