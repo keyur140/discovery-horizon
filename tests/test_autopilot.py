@@ -41,9 +41,9 @@ class FakeKaggle:
                 "rows_start": start, "rows_end": self.rows[job]})
         self.twice = twice
 
-    def __call__(self, *args, tries=3):
+    def __call__(self, *args, tries=None):
         self.calls.append(args[1])
-        if len(self.calls) > self.block_after:                      # the block of a shared address, 26 Dec 2026
+        if len(self.calls) > self.block_after and args[1] != "push":    # what Kaggle did on 26 Dec 2026
             return autopilot.LIMITED, "429 Client Error: Too Many Requests"
         if args[1] in ("output", "-v"):
             self.tries.append((args[1], tries))
@@ -233,7 +233,7 @@ def test_refused_downloads_do_not_stop_the_run(world):
     assert world.pushed[-3:] == [("g1-talkie1930", True, 3.0, {m: 4}),      # quota unknown: a short GPU session
                                  (ALL_CPU[5], False, 11.3, {}), (ALL_CPU[6], False, 11.3, {})]
     assert world.downloads == [ALL_CPU[0]]                      # one refusal is enough for a cycle
-    assert world.tries[-2:] == [("-v", 3), ("output", 1)]       # it comes after the restarts, without a second try
+    assert world.tries[-2:] == [("-v", None), ("output", 1)]       # it comes after the restarts, without a second try
     assert world.job(ALL_CPU[1])["state"] == "Done" and not world.job(ALL_CPU[1])["files_checked"]
     n, world.limited = len(world.pushed), False
     assert world.run() == 0 and len(world.pushed) == n          # now the files are checked, nothing is started again
@@ -301,17 +301,37 @@ def test_a_job_that_someone_else_started_is_not_started_from_scratch(world):
     assert world.run() == 0 and world.pushed[-1] == ("g1-talkie1930", True, 11.3, {"talkie-1930-13b-base": 4})
 
 
-def test_a_long_block_stops_all_calls(monkeypatch):
-    calls, answer = [], ["You have been rate limited. Wait a little while before retrying."]
-    monkeypatch.setattr(autopilot, "BLOCKED", [0.0])
-    monkeypatch.setattr(autopilot.time, "sleep", lambda s: None)
+def test_kaggle_is_asked_again_only_as_long_as_it_wants(monkeypatch):
+    calls, slept, answer = [], [], ["You have been rate limited.\nretry-after: 59"]
+    monkeypatch.setattr(autopilot, "BLOCKED", {"read": 0.0, "start": 0.0})
+    monkeypatch.setattr(autopilot, "WAITED", {"read": 0.0, "start": 0.0})
+    monkeypatch.setattr(autopilot.time, "sleep", slept.append)
     monkeypatch.setattr(autopilot.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or type("R", (), {
         "returncode": 1, "stdout": "", "stderr": answer[0]})())
-    monkeypatch.setattr(autopilot, "seconds_blocked", lambda: 20)       # a short block: ask again
-    assert autopilot.kaggle("kernels", "status", "x")[0] == autopilot.LIMITED and len(calls) == 3
-    monkeypatch.setattr(autopilot, "seconds_blocked", lambda: 1000)     # a long one: stop at once
-    assert autopilot.kaggle("kernels", "status", "x")[0] == autopilot.LIMITED and len(calls) == 4
-    assert autopilot.kaggle("kernels", "push", "x")[0] == autopilot.LIMITED and len(calls) == 4
+    ask = lambda *args, **kw: autopilot.kaggle("kernels", *args, **kw)[0]
+    assert ask("output", "x", tries=1) == autopilot.LIMITED and len(calls) == 1
+    assert ask("status", "x") == autopilot.LIMITED
+    assert len(calls) == 6 and slept.count(60) == 4             # it waited 4 times 60 s, then gave up
+    assert ask("logs", "x") == autopilot.LIMITED and len(calls) == 6      # and does not ask again in this cycle
     assert "until about" in autopilot.blocked_note()
-    autopilot.BLOCKED[0], answer[0] = 0.0, "fine"
-    assert autopilot.kaggle("kernels", "status", "x") == (1, "fine")
+    answer[0] = "fine"
+    assert ask("push", "x") == 1 and len(calls) == 7            # but sessions can still start
+    assert calls[-1][-3:] == ["kernels", "push", "x"]
+    compile(autopilot.CLI, "cli", "exec")
+
+
+def test_jobs_can_start_while_kaggle_shows_nothing(world):
+    world.run()
+    m = autopilot.JOBS[ALL_CPU[0]]["group"][0]
+    for job in ALL_CPU[:5]:
+        world.finish_session(job, {x: 10 if job != ALL_CPU[0] else 4 for x in autopilot.JOBS[job]["group"]})
+    n, work, world.block_after = len(world.pushed), autopilot.STATUS.parent / "out", len(world.calls)
+    assert world.run() == 0 and len(world.pushed) == n          # a normal cycle can do nothing now
+    assert autopilot.start_unseen(work, [ALL_CPU[0], *ALL_CPU[5:9]], None) == 0
+    assert world.pushed[n] == (ALL_CPU[0], True, 11.3, {m: 1})  # some rows must come back, or the job stops
+    assert [p[:2] for p in world.pushed[n + 1:]] == [(j, False) for j in ALL_CPU[5:9]]
+    k, world.block_after = len(world.pushed), 10 ** 9
+    assert world.run() == 0 and len(world.pushed) == k          # all five slots are taken: nothing starts twice
+    assert all(world.job(j)["state"] == "Done" for j in ALL_CPU[1:5])
+    with pytest.raises(SystemExit):
+        autopilot.start_unseen(work, ["g2-tw-base", "g3-talkie-web"], 30.0)

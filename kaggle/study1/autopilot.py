@@ -9,6 +9,7 @@
     python kaggle/study1/autopilot.py WORK_DIR         look only: check the jobs, write status.json
     python kaggle/study1/autopilot.py WORK_DIR --go    the same, then start the next sessions
                                       [--gpu-hours H]  GPU hours left this week, if Kaggle refuses to say
+    python kaggle/study1/autopilot.py WORK_DIR --start JOB [JOB ...]   start these jobs without looking
 
 A cycle asks Kaggle for the state of every unfinished job. The log of an ended session closes
 with the session's own record: the cycle checks that the lock is MATCH and that no saved row
@@ -20,15 +21,16 @@ failed check, the job is left alone, listed under "needs attention", and the exi
 
 At the end of the cycle, all files of the complete jobs are downloaded and checked line by
 line, so that no row is there twice. Kaggle can refuse downloads for days, but not logs: the
-run then goes on, and the download is tried again in every cycle. Kaggle can also refuse every
-call from a shared internet address. The cycle then stops, says until when, and the next cycle
-goes on from there.
+run then goes on, and the download is tried again in every cycle. Kaggle can also refuse to show
+states and logs, because it limits the calls of one internet address and cloud machines share
+theirs. The cycle then stops, says until when, and the next cycle goes on from there. Kaggle still
+starts sessions at such times: --start does that for jobs whose last session must have ended.
 
 It prints row counts only, never an answer or a score, so nobody sees a result before the
 run is complete. The same command is used by hand and by .github/workflows/autopilot.yml.
 Needs the Kaggle CLI (2.2.5) and KAGGLE_API_TOKEN.
 """
-import argparse, glob, json, re, shutil, subprocess, sys, time, urllib.error, urllib.request
+import argparse, glob, json, re, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,9 +47,22 @@ CPU_MAX, GPU_MAX = 5, 1            # Kaggle allows 5 CPU sessions; one GPU job a
 SESSION_H, MIN_GPU_H = 11.3, 1.5   # hours per session; do not start a GPU job with less quota than this
 SAFE_GPU_H = 3.0                   # GPU session length when Kaggle does not say how much quota is left
 PAUSE_S = 4                        # seconds between Kaggle calls; bursts of calls get blocked for minutes
-MAX_WAIT_S = 180                   # wait this long for Kaggle to answer again; if it asks for more, stop the cycle
+PATIENCE_S = 240                   # wait this long in all when Kaggle refuses calls, then stop asking
 LIMITED = 429                      # return code when Kaggle keeps refusing because of its request limit
-BLOCKED = [0.0]                    # time until which Kaggle refuses every call from this machine
+WAITED = {"read": 0.0, "start": 0.0}    # seconds waited so far, for calls that read and that start a session
+BLOCKED = {"read": 0.0, "start": 0.0}   # time until which Kaggle refuses these calls
+# The Kaggle CLI, plus one line that says how long Kaggle wants us to wait after a refusal
+CLI = """import sys, requests
+send = requests.Session.send
+def seen(self, request, **kw):
+    r = send(self, request, **kw)
+    if r.status_code == 429:
+        print("\\nretry-after:", r.headers.get("retry-after"), file=sys.stderr)
+    return r
+requests.Session.send = seen
+from kaggle.cli import main
+sys.argv[0] = "kaggle"
+sys.exit(main())"""
 STEPS = ("finish", "repack-check")
 LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talkie-1930 (13B)",
          "g2-tw-base": "TypewriterLM-1913, TimeCapsule, Mr. Chatterbox, modern controls (up to 7B)",
@@ -55,38 +70,29 @@ LABEL = {"g0-repack": "talkie repack check (prereg 5.3)", "g1-talkie1930": "talk
 
 
 # ---------- Kaggle CLI ----------
-def seconds_blocked():
-    """How long Kaggle refuses every call from this internet address (0: it answers). Cloud machines
-    share their address, so other people's calls count too. This asks without a key."""
-    ask = urllib.request.Request("https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus",
-                                 data=b"{}", headers={"Content-Type": "application/json"})
-    try:
-        urllib.request.urlopen(ask, timeout=30).close()
-    except urllib.error.HTTPError as e:
-        return int(e.headers.get("retry-after") or 0) if e.code == LIMITED else 0
-    except OSError:
-        pass
-    return 0
-
-
-def kaggle(*args, tries=3, last=[0.0]):
-    """Run one Kaggle CLI command, up to `tries` times if Kaggle refuses because of its request limit.
-    If every call is blocked for long, give up at once, also for the other calls of this cycle."""
+def kaggle(*args, tries=None, last=[0.0]):
+    """Run one Kaggle CLI command. Kaggle limits the calls of one internet address, and cloud
+    machines share theirs, so other people's calls count too. After a refusal, wait as long as
+    Kaggle asks and try again (not with tries=1). When that takes too long, all calls of this
+    kind stop: on 26 Dec 2026 Kaggle showed no state for hours, but it still started sessions."""
+    kind = "start" if "push" in args else "read"
     text = "429 Too Many Requests"
-    for i in range(tries):
-        if time.time() < BLOCKED[0]:
-            break
+    while time.time() >= BLOCKED[kind]:
         time.sleep(max(0.0, last[0] + PAUSE_S - time.time()))
-        r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=900)
+        r = subprocess.run([sys.executable, "-c", CLI, *args], capture_output=True, text=True, timeout=900)
         last[0] = time.time()
         text = (r.stdout + r.stderr).strip()
         if "Too Many Requests" not in text and "rate limited" not in text:
             return r.returncode, text
-        wait = seconds_blocked()
-        if wait > MAX_WAIT_S:
-            BLOCKED[0] = time.time() + wait
-        elif i < tries - 1:
-            time.sleep(max(wait, 45 * (i + 1)))
+        if tries == 1:
+            break
+        m = re.search(r"retry-after: (\d+)", text)
+        wait = int(m.group(1)) + 1 if m else 45
+        if WAITED[kind] + wait > PATIENCE_S:
+            BLOCKED[kind] = time.time() + wait
+        else:
+            WAITED[kind] += wait
+            time.sleep(wait)
     return LIMITED, text
 
 
@@ -104,7 +110,7 @@ def state_of(job):
     raise SystemExit(f"Kaggle did not answer for {job}: {text[:300]}")
 
 
-def gpu_hours_left(tries=3):
+def gpu_hours_left(tries=None):
     rc, text = kaggle("quota", "-v", tries=tries)
     m = re.search(r"^GPU,[\d.]+h,([\d.]+)h", text, re.M)
     return float(m.group(1)) if m else None
@@ -202,8 +208,51 @@ def last_status():
 
 
 def blocked_note():
-    return ("Kaggle refuses every call from this machine" + (
-        f" until about {datetime.fromtimestamp(BLOCKED[0], timezone.utc):%H:%M} UTC" if BLOCKED[0] > time.time() else ""))
+    until = f" until about {datetime.fromtimestamp(BLOCKED['read'], timezone.utc):%H:%M} UTC" if BLOCKED["read"] > time.time() else ""
+    return f"Kaggle does not show states and logs to this machine{until} (request limit)"
+
+
+def save_status(prev, jobs):
+    now = datetime.now(timezone.utc)
+    status = {"run_id": "study1", "started": prev.get("started", "2026-12-15T01:15Z"),
+              "updated": now.strftime("%d %b %Y, %H:%M UTC"), "updated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "jobs": jobs}
+    STATUS.write_text(json.dumps(status, indent=1) + "\n")
+
+
+def next_session(work, job, rows, resume, budget):
+    """Write the job's next session and start it. Returns (started, last line of the CLI's answer)."""
+    sources = [f"{USER}/dh-study1-{j}" for j in JOBS if j != job] if job == "z-finish" else ()
+    folder = write(Path(work) / "_jobs", job, resume=resume, extra_sources=sources, budget=budget,
+                   min_rows={m: n for m, n in rows.items() if n})
+    return push(folder, JOBS[job]["gpu"])
+
+
+def start_unseen(work, names, gpu_hours):
+    """Start the next session of the named jobs without looking at them first. For the hours when
+    Kaggle shows no states and logs. The caller must know that their last sessions have ended (a
+    session takes at most 12 hours). The job's own script still checks the lock and that every
+    row known before is there, and the next cycle checks the rest."""
+    prev = last_status()
+    jobs = {j["job"]: j for j in prev["jobs"]}
+    if sum(JOBS[job]["gpu"] for job in names) > GPU_MAX:
+        raise SystemExit("one GPU job at a time (decision D43)")
+    bad = 0
+    for job in names:
+        entry, budget = jobs[job], SESSION_H
+        if JOBS[job]["gpu"]:
+            budget = SAFE_GPU_H if gpu_hours is None else min(SESSION_H, gpu_hours - 0.4)
+            if budget < MIN_GPU_H:
+                raise SystemExit(f"only {gpu_hours:.1f} h of the weekly GPU quota left")
+        resume = entry["state"] != "Queued"
+        rows = entry["rows"] if any(entry["rows"].values()) or not resume else {scored_by(job)[0]: 1}
+        ok, answer = next_session(work, job, rows, resume, budget)
+        print(f"{job}: " + (f"started ({budget:.1f} h)" if ok else answer))
+        bad += not ok
+        if ok:
+            entry["state"] = "Running"
+    save_status(prev, prev["jobs"])
+    return 1 if bad else 0
 
 
 # ---------- one cycle ----------
@@ -234,7 +283,7 @@ def cycle(work, go, gpu_hours=None):
         budget = SESSION_H
         if gpu:
             if not quota:
-                hours = gpu_hours_left(3 if gpu_hours is None else 1)
+                hours = gpu_hours_left(None if gpu_hours is None else 1)
                 quota["left"] = gpu_hours if hours is None else hours
             budget = SAFE_GPU_H if quota["left"] is None else min(SESSION_H, quota["left"] - 0.4)
             if budget < MIN_GPU_H:
@@ -248,10 +297,7 @@ def cycle(work, go, gpu_hours=None):
                 if state != "UNKNOWN":
                     entry["state"] = "Running" if state in ("RUNNING", "QUEUED") else "Resuming"
                 return True
-        sources = [f"{USER}/dh-study1-{j}" for j in JOBS if j != job] if job == "z-finish" else ()
-        folder = write(work / "_jobs", job, resume=resume, extra_sources=sources, budget=budget,
-                       min_rows={m: n for m, n in entry["rows"].items() if n})
-        ok, answer = push(folder, gpu)
+        ok, answer = next_session(work, job, entry["rows"], resume, budget)
         if ok:
             active[kind] += 1
             entry["state"], entry["retries"] = "Running", entry["retries"] + 1 if is_retry else 0
@@ -362,13 +408,9 @@ def cycle(work, go, gpu_hours=None):
             entry["state"] = "Checking"
         entry["files_checked"] = entry["state"] == "Done"
 
-    if BLOCKED[0] > time.time():
+    if BLOCKED["read"] > time.time():
         notes.append(blocked_note())
-    now = datetime.now(timezone.utc)
-    status = {"run_id": "study1", "started": prev.get("started", "2026-12-15T01:15Z"),
-              "updated": now.strftime("%d %b %Y, %H:%M UTC"), "updated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "jobs": jobs}
-    STATUS.write_text(json.dumps(status, indent=1) + "\n")
+    save_status(prev, jobs)
 
     done = sum(len([m for m in j["models_done"] if m not in STEPS]) for j in jobs)
     total = sum(len([m for m in j["models"] if m not in STEPS]) for j in jobs)
@@ -389,5 +431,6 @@ if __name__ == "__main__":
     ap.add_argument("work_dir")
     ap.add_argument("--go", action="store_true")
     ap.add_argument("--gpu-hours", type=float)
+    ap.add_argument("--start", nargs="+", choices=list(JOBS), metavar="JOB")
     a = ap.parse_args()
-    sys.exit(cycle(a.work_dir, a.go, a.gpu_hours))
+    sys.exit(start_unseen(a.work_dir, a.start, a.gpu_hours) if a.start else cycle(a.work_dir, a.go, a.gpu_hours))

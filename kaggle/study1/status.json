@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "25 Dec 2026, 12:50 UTC",
- "updated_utc": "2026-12-25T12:50:25Z",
+ "updated": "26 Dec 2026, 03:28 UTC",
+ "updated_utc": "2026-12-26T03:28:21Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -78,7 +78,7 @@
     "chatterbox-1899-345m": 1353
    },
    "files_checked": false,
-   "state": "Resuming",
+   "state": "Running",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
@@ -488,7 +488,7 @@
     "storieslm-1951": 964
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
@@ -506,7 +506,7 @@
     "storieslm-1952": 940
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
@@ -524,7 +524,7 @@
     "storieslm-1953": 920
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
@@ -542,7 +542,7 @@
     "storieslm-1954": 906
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
