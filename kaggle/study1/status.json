@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "26 Dec 2026, 05:47 UTC",
- "updated_utc": "2026-12-26T05:47:32Z",
+ "updated": "26 Dec 2026, 15:49 UTC",
+ "updated_utc": "2026-12-26T15:49:46Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -54,12 +54,15 @@
     "chatterbox-1899-500m",
     "chatterbox-1899-345m"
    ],
-   "models_done": [],
+   "models_done": [
+    "typewriter-1913-7b-base",
+    "olmo2-7b-modern"
+   ],
    "rows": {
-    "typewriter-1913-7b-base": 1092,
-    "typewriter-1913-7b-sft": 0,
-    "olmo2-7b-modern": 0,
-    "qwen2.5-7b-modern": 0,
+    "typewriter-1913-7b-base": 1796,
+    "typewriter-1913-7b-sft": 994,
+    "olmo2-7b-modern": 806,
+    "qwen2.5-7b-modern": 28,
     "timecapsule-1875-1.2b": 0,
     "chatterbox-1899-2.7b": 0,
     "chatterbox-1899-1.2b": 0,
@@ -311,7 +314,7 @@
     "storieslm-1928": 1114,
     "storieslm-1929": 1108
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -347,7 +350,7 @@
     "storieslm-1933": 1096,
     "storieslm-1934": 1082
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -488,7 +491,7 @@
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1951": 0
+    "storieslm-1951": 953
    },
    "rows_expected": {
     "storieslm-1951": 964
@@ -506,7 +509,7 @@
    ],
    "models_done": [],
    "rows": {
-    "storieslm-1952": 0
+    "storieslm-1952": 819
    },
    "rows_expected": {
     "storieslm-1952": 940
@@ -522,15 +525,17 @@
    "models": [
     "storieslm-1953"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1953"
+   ],
    "rows": {
-    "storieslm-1953": 0
+    "storieslm-1953": 920
    },
    "rows_expected": {
     "storieslm-1953": 920
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -540,15 +545,17 @@
    "models": [
     "storieslm-1954"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1954"
+   ],
    "rows": {
-    "storieslm-1954": 0
+    "storieslm-1954": 906
    },
    "rows_expected": {
     "storieslm-1954": 906
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -584,7 +591,7 @@
     "storieslm-1956": 886
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
@@ -602,7 +609,7 @@
     "storieslm-1957": 878
    },
    "files_checked": false,
-   "state": "Queued",
+   "state": "Running",
    "retries": 0,
    "hw": "CPU"
   },
