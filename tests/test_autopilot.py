@@ -26,7 +26,8 @@ class FakeKaggle:
     def __init__(self, exp):
         self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
         self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
-        self.limited, self.downloads, self.logs = False, [], True
+        self.limited, self.downloads, self.logs, self.tries = False, [], True, []
+        self.calls, self.block_after = [], 10 ** 9
 
     def finish_session(self, job, rows, state="COMPLETE", twice=0):
         """End the running session of `job` with `rows` = {model: total saved rows}."""
@@ -40,7 +41,12 @@ class FakeKaggle:
                 "rows_start": start, "rows_end": self.rows[job]})
         self.twice = twice
 
-    def __call__(self, *args):
+    def __call__(self, *args, tries=None):
+        self.calls.append(args[1])
+        if len(self.calls) > self.block_after and args[1] != "push":    # what Kaggle did on 26 Dec 2026
+            return autopilot.LIMITED, "429 Client Error: Too Many Requests"
+        if args[1] in ("output", "-v"):
+            self.tries.append((args[1], tries))
         if args[1] == "output":
             self.downloads.append(args[2].split("dh-study1-")[1])
         if self.limited and args[1] in ("output", "-v"):          # what Kaggle refused on 22-24 Dec 2026
@@ -177,7 +183,7 @@ def test_gpu_quota_sets_the_session_length(world):
 def test_gpu_hours_given_by_hand_count_when_kaggle_is_silent(world):
     world.limited = True
     assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=9.0) == 0
-    assert world.pushed[0] == ("g1-talkie1930", False, 8.6, {})
+    assert world.pushed[0] == ("g1-talkie1930", False, 8.6, {}) and world.tries == [("-v", 1)]
     world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 5})
     world.limited, world.quota = False, 5.0                # Kaggle's own answer always wins
     assert autopilot.cycle(autopilot.STATUS.parent / "out", True, gpu_hours=30.0) == 0
@@ -227,6 +233,7 @@ def test_refused_downloads_do_not_stop_the_run(world):
     assert world.pushed[-3:] == [("g1-talkie1930", True, 3.0, {m: 4}),      # quota unknown: a short GPU session
                                  (ALL_CPU[5], False, 11.3, {}), (ALL_CPU[6], False, 11.3, {})]
     assert world.downloads == [ALL_CPU[0]]                      # one refusal is enough for a cycle
+    assert world.tries[-2:] == [("-v", None), ("output", 1)]       # it comes after the restarts, without a second try
     assert world.job(ALL_CPU[1])["state"] == "Done" and not world.job(ALL_CPU[1])["files_checked"]
     n, world.limited = len(world.pushed), False
     assert world.run() == 0 and len(world.pushed) == n          # now the files are checked, nothing is started again
@@ -260,3 +267,71 @@ def test_no_login_stops(world):
     world.state = {}
     with pytest.raises(SystemExit):
         world.run()
+
+
+def test_a_blocked_address_changes_nothing(world, capsys):
+    world.run()
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 4})
+    before, n, world.block_after = autopilot.STATUS.read_text(), len(world.pushed), len(world.calls)
+    assert world.run() == 0
+    assert len(world.pushed) == n and autopilot.STATUS.read_text() == before
+    assert "nothing was checked or started" in capsys.readouterr().out
+
+
+def test_a_block_in_the_middle_only_delays_the_later_jobs(world):
+    world.run()
+    m, n = "talkie-1930-13b-base", len(world.pushed)
+    world.finish_session("g1-talkie1930", {m: 4})
+    for job in ALL_CPU[:5]:
+        world.finish_session(job, {x: 3 for x in autopilot.JOBS[job]["group"]})
+    world.block_after = len(world.calls) + 8            # login check, then 4 calls for g1 and 3 for the first CPU job
+    assert world.run() == 0
+    assert [p[0] for p in world.pushed[n:]] == ["g1-talkie1930", ALL_CPU[0]]
+    assert world.job(ALL_CPU[1])["state"] == "Running"  # not looked at, so its slot stays reserved
+    world.block_after = 10 ** 9
+    assert world.run() == 0
+    assert [p[0] for p in world.pushed[n + 2:]] == ALL_CPU[1:5]
+    assert all(resume for _, resume, _, _ in world.pushed[n:])
+
+
+def test_a_job_that_someone_else_started_is_not_started_from_scratch(world):
+    world.state["g1-talkie1930"] = "RUNNING"
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 4})
+    assert world.run() == 0 and "g1-talkie1930" not in [p[0] for p in world.pushed]
+    assert world.run() == 0 and world.pushed[-1] == ("g1-talkie1930", True, 11.3, {"talkie-1930-13b-base": 4})
+
+
+def test_kaggle_is_asked_again_only_as_long_as_it_wants(monkeypatch):
+    calls, slept, answer = [], [], ["You have been rate limited.\nretry-after: 59"]
+    monkeypatch.setattr(autopilot, "BLOCKED", {"read": 0.0, "start": 0.0})
+    monkeypatch.setattr(autopilot, "WAITED", {"read": 0.0, "start": 0.0})
+    monkeypatch.setattr(autopilot.time, "sleep", slept.append)
+    monkeypatch.setattr(autopilot.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or type("R", (), {
+        "returncode": 1, "stdout": "", "stderr": answer[0]})())
+    ask = lambda *args, **kw: autopilot.kaggle("kernels", *args, **kw)[0]
+    assert ask("output", "x", tries=1) == autopilot.LIMITED and len(calls) == 1
+    assert ask("status", "x") == autopilot.LIMITED
+    assert len(calls) == 6 and slept.count(60) == 4             # it waited 4 times 60 s, then gave up
+    assert ask("logs", "x") == autopilot.LIMITED and len(calls) == 6      # and does not ask again in this cycle
+    assert "until about" in autopilot.blocked_note()
+    answer[0] = "fine"
+    assert ask("push", "x") == 1 and len(calls) == 7            # but sessions can still start
+    assert calls[-1][-3:] == ["kernels", "push", "x"]
+    compile(autopilot.CLI, "cli", "exec")
+
+
+def test_jobs_can_start_while_kaggle_shows_nothing(world):
+    world.run()
+    m = autopilot.JOBS[ALL_CPU[0]]["group"][0]
+    for job in ALL_CPU[:5]:
+        world.finish_session(job, {x: 10 if job != ALL_CPU[0] else 4 for x in autopilot.JOBS[job]["group"]})
+    n, work, world.block_after = len(world.pushed), autopilot.STATUS.parent / "out", len(world.calls)
+    assert world.run() == 0 and len(world.pushed) == n          # a normal cycle can do nothing now
+    assert autopilot.start_unseen(work, [ALL_CPU[0], *ALL_CPU[5:9]], None) == 0
+    assert world.pushed[n] == (ALL_CPU[0], True, 11.3, {m: 1})  # some rows must come back, or the job stops
+    assert [p[:2] for p in world.pushed[n + 1:]] == [(j, False) for j in ALL_CPU[5:9]]
+    k, world.block_after = len(world.pushed), 10 ** 9
+    assert world.run() == 0 and len(world.pushed) == k          # all five slots are taken: nothing starts twice
+    assert all(world.job(j)["state"] == "Done" for j in ALL_CPU[1:5])
+    with pytest.raises(SystemExit):
+        autopilot.start_unseen(work, ["g2-tw-base", "g3-talkie-web"], 30.0)

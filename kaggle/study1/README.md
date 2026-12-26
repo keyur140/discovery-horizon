@@ -41,8 +41,9 @@ free for a public repository. The rules it follows:
 - a job is restarted only after its last session was checked: lock MATCH, no saved row lost.
   This comes from the record at the end of the session's log;
 - when a job is complete, all its files are downloaded and checked line by line, so that no row
-  is there twice. Kaggle sometimes refuses downloads for days ("Too Many Requests"), but not
-  logs: the run then goes on, and the download is tried again in every cycle;
+  is there twice. This comes after the restarts, because Kaggle can refuse every call for some
+  minutes after a download. It can also refuse downloads for days ("Too Many Requests"), but
+  not logs: the run then goes on, and the download is tried again in every cycle;
 - a session that saved nothing new is tried once more, then left for a person to check;
 - it counts rows and never reads or prints an answer or a score, so the run stays blind.
 
