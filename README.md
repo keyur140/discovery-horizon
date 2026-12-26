@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0072B2,50:6C5CE7,100:CC79A7&height=150&section=header&text=The%20Discovery%20Horizon&fontColor=ffffff&fontSize=44&desc=How%20many%20years%20ahead%20can%20a%20time-frozen%20language%20model%20see%3F&descSize=15&descAlignY=72" alt="The Discovery Horizon" width="100%"/>
+  <img src="https://raw.githubusercontent.com/keyur140/keyur140/main/assets/kp26-banner.png" alt="KP26 Research Lab — Keyur Patel" width="720"></p> <p align="center"><img src="https://capsule-render.vercel.app/api?type=waving&color=0:0072B2,50:6C5CE7,100:CC79A7&height=150&section=header&text=The%20Discovery%20Horizon&fontColor=ffffff&fontSize=44&desc=How%20many%20years%20ahead%20can%20a%20time-frozen%20language%20model%20see%3F&descSize=15&descAlignY=72" alt="The Discovery Horizon" width="100%"/>
 </p>
 
 # The Discovery Horizon
