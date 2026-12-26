@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "26 Dec 2026, 03:28 UTC",
- "updated_utc": "2026-12-26T03:28:21Z",
+ "updated": "26 Dec 2026, 03:55 UTC",
+ "updated_utc": "2026-12-26T03:55:50Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -294,14 +294,15 @@
     "storieslm-1925",
     "storieslm-1926",
     "storieslm-1927",
-    "storieslm-1928"
+    "storieslm-1928",
+    "storieslm-1929"
    ],
    "rows": {
     "storieslm-1925": 1130,
     "storieslm-1926": 1124,
     "storieslm-1927": 1118,
     "storieslm-1928": 1114,
-    "storieslm-1929": 1014
+    "storieslm-1929": 1108
    },
    "rows_expected": {
     "storieslm-1925": 1130,
@@ -311,7 +312,7 @@
     "storieslm-1929": 1108
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -365,14 +366,15 @@
     "storieslm-1935",
     "storieslm-1936",
     "storieslm-1937",
-    "storieslm-1938"
+    "storieslm-1938",
+    "storieslm-1939"
    ],
    "rows": {
     "storieslm-1935": 1080,
     "storieslm-1936": 1078,
     "storieslm-1937": 1068,
     "storieslm-1938": 1062,
-    "storieslm-1939": 971
+    "storieslm-1939": 1052
    },
    "rows_expected": {
     "storieslm-1935": 1080,
@@ -382,7 +384,7 @@
     "storieslm-1939": 1052
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -400,14 +402,15 @@
     "storieslm-1940",
     "storieslm-1941",
     "storieslm-1942",
-    "storieslm-1943"
+    "storieslm-1943",
+    "storieslm-1944"
    ],
    "rows": {
     "storieslm-1940": 1046,
     "storieslm-1941": 1038,
     "storieslm-1942": 1026,
     "storieslm-1943": 1020,
-    "storieslm-1944": 559
+    "storieslm-1944": 1012
    },
    "rows_expected": {
     "storieslm-1940": 1046,
@@ -417,7 +420,7 @@
     "storieslm-1944": 1012
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -435,14 +438,15 @@
     "storieslm-1945",
     "storieslm-1946",
     "storieslm-1947",
-    "storieslm-1948"
+    "storieslm-1948",
+    "storieslm-1949"
    ],
    "rows": {
     "storieslm-1945": 1006,
     "storieslm-1946": 1014,
     "storieslm-1947": 986,
     "storieslm-1948": 970,
-    "storieslm-1949": 314
+    "storieslm-1949": 954
    },
    "rows_expected": {
     "storieslm-1945": 1006,
@@ -452,7 +456,7 @@
     "storieslm-1949": 954
    },
    "files_checked": false,
-   "state": "Running",
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
