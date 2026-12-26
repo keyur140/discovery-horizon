@@ -27,6 +27,7 @@ class FakeKaggle:
         self.exp, self.state, self.rows, self.sessions = exp, {"g0-repack": "COMPLETE"}, {}, {}
         self.pushed, self.quota, self.cpu_cap, self.lock = [], 30.0, 5, dict(LOCK)
         self.limited, self.downloads, self.logs, self.tries = False, [], True, []
+        self.calls, self.block_after = [], 10 ** 9
 
     def finish_session(self, job, rows, state="COMPLETE", twice=0):
         """End the running session of `job` with `rows` = {model: total saved rows}."""
@@ -41,6 +42,9 @@ class FakeKaggle:
         self.twice = twice
 
     def __call__(self, *args, tries=3):
+        self.calls.append(args[1])
+        if len(self.calls) > self.block_after:                      # the block of a shared address, 26 Dec 2026
+            return autopilot.LIMITED, "429 Client Error: Too Many Requests"
         if args[1] in ("output", "-v"):
             self.tries.append((args[1], tries))
         if args[1] == "output":
@@ -263,3 +267,51 @@ def test_no_login_stops(world):
     world.state = {}
     with pytest.raises(SystemExit):
         world.run()
+
+
+def test_a_blocked_address_changes_nothing(world, capsys):
+    world.run()
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 4})
+    before, n, world.block_after = autopilot.STATUS.read_text(), len(world.pushed), len(world.calls)
+    assert world.run() == 0
+    assert len(world.pushed) == n and autopilot.STATUS.read_text() == before
+    assert "nothing was checked or started" in capsys.readouterr().out
+
+
+def test_a_block_in_the_middle_only_delays_the_later_jobs(world):
+    world.run()
+    m, n = "talkie-1930-13b-base", len(world.pushed)
+    world.finish_session("g1-talkie1930", {m: 4})
+    for job in ALL_CPU[:5]:
+        world.finish_session(job, {x: 3 for x in autopilot.JOBS[job]["group"]})
+    world.block_after = len(world.calls) + 8            # login check, then 4 calls for g1 and 3 for the first CPU job
+    assert world.run() == 0
+    assert [p[0] for p in world.pushed[n:]] == ["g1-talkie1930", ALL_CPU[0]]
+    assert world.job(ALL_CPU[1])["state"] == "Running"  # not looked at, so its slot stays reserved
+    world.block_after = 10 ** 9
+    assert world.run() == 0
+    assert [p[0] for p in world.pushed[n + 2:]] == ALL_CPU[1:5]
+    assert all(resume for _, resume, _, _ in world.pushed[n:])
+
+
+def test_a_job_that_someone_else_started_is_not_started_from_scratch(world):
+    world.state["g1-talkie1930"] = "RUNNING"
+    world.finish_session("g1-talkie1930", {"talkie-1930-13b-base": 4})
+    assert world.run() == 0 and "g1-talkie1930" not in [p[0] for p in world.pushed]
+    assert world.run() == 0 and world.pushed[-1] == ("g1-talkie1930", True, 11.3, {"talkie-1930-13b-base": 4})
+
+
+def test_a_long_block_stops_all_calls(monkeypatch):
+    calls, answer = [], ["You have been rate limited. Wait a little while before retrying."]
+    monkeypatch.setattr(autopilot, "BLOCKED", [0.0])
+    monkeypatch.setattr(autopilot.time, "sleep", lambda s: None)
+    monkeypatch.setattr(autopilot.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or type("R", (), {
+        "returncode": 1, "stdout": "", "stderr": answer[0]})())
+    monkeypatch.setattr(autopilot, "seconds_blocked", lambda: 20)       # a short block: ask again
+    assert autopilot.kaggle("kernels", "status", "x")[0] == autopilot.LIMITED and len(calls) == 3
+    monkeypatch.setattr(autopilot, "seconds_blocked", lambda: 1000)     # a long one: stop at once
+    assert autopilot.kaggle("kernels", "status", "x")[0] == autopilot.LIMITED and len(calls) == 4
+    assert autopilot.kaggle("kernels", "push", "x")[0] == autopilot.LIMITED and len(calls) == 4
+    assert "until about" in autopilot.blocked_note()
+    autopilot.BLOCKED[0], answer[0] = 0.0, "fine"
+    assert autopilot.kaggle("kernels", "status", "x") == (1, "fine")
