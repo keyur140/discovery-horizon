@@ -1,8 +1,8 @@
 {
  "run_id": "study1",
  "started": "2026-12-15T01:15Z",
- "updated": "26 Dec 2026, 15:49 UTC",
- "updated_utc": "2026-12-26T15:49:46Z",
+ "updated": "31 Dec 2026, 13:02 UTC",
+ "updated_utc": "2026-12-31T13:02:54Z",
  "jobs": [
   {
    "job": "g0-repack",
@@ -56,18 +56,25 @@
    ],
    "models_done": [
     "typewriter-1913-7b-base",
-    "olmo2-7b-modern"
+    "typewriter-1913-7b-sft",
+    "olmo2-7b-modern",
+    "qwen2.5-7b-modern",
+    "timecapsule-1875-1.2b",
+    "chatterbox-1899-2.7b",
+    "chatterbox-1899-1.2b",
+    "chatterbox-1899-500m",
+    "chatterbox-1899-345m"
    ],
    "rows": {
     "typewriter-1913-7b-base": 1796,
-    "typewriter-1913-7b-sft": 994,
+    "typewriter-1913-7b-sft": 1796,
     "olmo2-7b-modern": 806,
-    "qwen2.5-7b-modern": 28,
-    "timecapsule-1875-1.2b": 0,
-    "chatterbox-1899-2.7b": 0,
-    "chatterbox-1899-1.2b": 0,
-    "chatterbox-1899-500m": 0,
-    "chatterbox-1899-345m": 0
+    "qwen2.5-7b-modern": 806,
+    "timecapsule-1875-1.2b": 1338,
+    "chatterbox-1899-2.7b": 1353,
+    "chatterbox-1899-1.2b": 1353,
+    "chatterbox-1899-500m": 1353,
+    "chatterbox-1899-345m": 1353
    },
    "rows_expected": {
     "typewriter-1913-7b-base": 1796,
@@ -80,8 +87,8 @@
     "chatterbox-1899-500m": 1353,
     "chatterbox-1899-345m": 1353
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "2\u00d7 T4 GPU"
   },
@@ -386,7 +393,7 @@
     "storieslm-1938": 1062,
     "storieslm-1939": 1052
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -422,7 +429,7 @@
     "storieslm-1943": 1020,
     "storieslm-1944": 1012
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -458,7 +465,7 @@
     "storieslm-1948": 970,
     "storieslm-1949": 954
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -478,7 +485,7 @@
    "rows_expected": {
     "storieslm-1950": 968
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -489,15 +496,17 @@
    "models": [
     "storieslm-1951"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1951"
+   ],
    "rows": {
-    "storieslm-1951": 953
+    "storieslm-1951": 964
    },
    "rows_expected": {
     "storieslm-1951": 964
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -507,15 +516,17 @@
    "models": [
     "storieslm-1952"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1952"
+   ],
    "rows": {
-    "storieslm-1952": 819
+    "storieslm-1952": 940
    },
    "rows_expected": {
     "storieslm-1952": 940
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -534,7 +545,7 @@
    "rows_expected": {
     "storieslm-1953": 920
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -554,7 +565,7 @@
    "rows_expected": {
     "storieslm-1954": 906
    },
-   "files_checked": false,
+   "files_checked": true,
    "state": "Done",
    "retries": 0,
    "hw": "CPU"
@@ -565,15 +576,17 @@
    "models": [
     "storieslm-1955"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1955"
+   ],
    "rows": {
-    "storieslm-1955": 0
+    "storieslm-1955": 902
    },
    "rows_expected": {
     "storieslm-1955": 902
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -583,15 +596,17 @@
    "models": [
     "storieslm-1956"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1956"
+   ],
    "rows": {
-    "storieslm-1956": 0
+    "storieslm-1956": 886
    },
    "rows_expected": {
     "storieslm-1956": 886
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -601,15 +616,17 @@
    "models": [
     "storieslm-1957"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1957"
+   ],
    "rows": {
-    "storieslm-1957": 0
+    "storieslm-1957": 878
    },
    "rows_expected": {
     "storieslm-1957": 878
    },
-   "files_checked": false,
-   "state": "Running",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
@@ -619,15 +636,17 @@
    "models": [
     "storieslm-1958"
    ],
-   "models_done": [],
+   "models_done": [
+    "storieslm-1958"
+   ],
    "rows": {
-    "storieslm-1958": 0
+    "storieslm-1958": 880
    },
    "rows_expected": {
     "storieslm-1958": 880
    },
-   "files_checked": false,
-   "state": "Queued",
+   "files_checked": true,
+   "state": "Done",
    "retries": 0,
    "hw": "CPU"
   },
